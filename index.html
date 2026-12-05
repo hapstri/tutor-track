@@ -73,19 +73,19 @@
                 </div>
             </div>
 
-            <!-- Nút Đồng bộ Cloud, Cài đặt Supabase & Xuất/Nhập JSON -->
+            <!-- Nút Đồng bộ, Nhập Mã đồng bộ & Xuất/Nhập JSON -->
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ Cloud">
+                <button id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ hệ thống">
                     <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                     <span class="hidden sm:inline">Đồng bộ</span>
                 </button>
-                <button onclick="openSupabaseModal()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Cấu hình đồng bộ Supabase">
+                <button onclick="openSupabaseModal()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Nhập mã đồng bộ dữ liệu">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                     </svg>
-                    <span>Cloud</span>
+                    <span>Mã đồng bộ</span>
                 </button>
                 <button onclick="exportData()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="Tải file sao lưu dữ liệu">
                     <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -307,19 +307,19 @@
         </div>
     </div>
 
-    <!-- MODAL CÀI ĐẶT SUPABASE CLOUD SYNC -->
+    <!-- MODAL NHẬP MÃ ĐỒNG BỘ CÁ NHÂN (ẨN TOÀN BỘ CẤU HÌNH KỸ THUẬT) -->
     <div id="supabase-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-800">Cài đặt đồng bộ Supabase</h3>
-                        <p class="text-xs text-slate-500">Đồng bộ tự động giữa điện thoại và laptop</p>
+                        <h3 class="text-base font-bold text-slate-800">Đồng bộ dữ liệu cá nhân</h3>
+                        <p class="text-xs text-slate-500">Dùng chung trên điện thoại và máy tính</p>
                     </div>
                 </div>
                 <button onclick="closeSupabaseModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
@@ -329,79 +329,34 @@
                 </button>
             </div>
 
-            <div class="py-4 space-y-4">
-                <!-- Hướng dẫn tạo bảng SQL nhanh -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-700">Bước 1: Chạy lệnh SQL này trong Supabase SQL Editor</span>
-                        <button onclick="copySqlSnippet()" class="px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-md transition">
-                    <pre id="supabase-sql-code" class="text-[11px] font-mono bg-slate-900 text-emerald-300 p-2.5 rounded-lg overflow-x-auto leading-relaxed">create table if not exists public.tutor_tracker_data (
-  sync_id text primary key,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-grant usage on schema public to anon, authenticated;
-grant all on table public.tutor_tracker_data to anon, authenticated;
-alter table public.tutor_tracker_data enable row level security;
-drop policy if exists "Public Sync Access" on public.tutor_tracker_data;
-create policy "Public Sync Access" on public.tutor_tracker_data
-  for all to anon, authenticated using (true) with check (true);</pre>
-                </div>
-
-                <!-- Form nhập thông tin kết nối -->
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-                        <input type="url" id="sb-url-input" placeholder="https://xyzcompany.supabase.co" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
-                        <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIs... hoặc sb_publishable_..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">
-                            Mã đồng bộ bí mật (Sync ID)
-                            <span class="font-normal text-slate-400">- Nhập giống nhau trên điện thoại & laptop</span>
-                        </label>
-                        <input type="text" id="sb-syncid-input" placeholder="VD: giasu-hanoi-2026" class="w-full px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
-                    </div>
-                </div>
-
-                <!-- Hộp hiển thị lỗi chi tiết từ Supabase (nếu có) -->
-                <div id="sb-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs space-y-1">
-                    <p class="font-bold flex items-center gap-1.5">
-                        <span>⚠️ Chi tiết lỗi kết nối:</span>
+            <div class="py-4 space-y-3">
+                <div>
+                    <label for="sb-syncid-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Mã đồng bộ cá nhân (Sync ID)
+                    </label>
+                    <input type="text" id="sb-syncid-input" placeholder="Nhập mã bí mật của bạn (VD: minh-2026)" class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                        Tự đặt một mã riêng bất kỳ. Nhập đúng mã này ở thiết bị khác để tự động đồng bộ lịch dạy của riêng bạn.
                     </p>
+                </div>
+
+                <!-- Hộp hiển thị lỗi nếu kết nối gặp sự cố -->
+                <div id="sb-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs space-y-1">
+                    <p class="font-bold">⚠️ Không thể đồng bộ:</p>
                     <p id="sb-error-detail" class="font-mono text-[11px] break-words text-rose-700"></p>
                     <p id="sb-error-hint" class="text-[11px] text-rose-600 pt-1 border-t border-rose-200/60"></p>
                 </div>
-
-                <!-- Khu vực Tạo Link Chia Sẻ cho bạn bè -->
-                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-semibold text-indigo-900">Chia sẻ nhanh cho bạn bè dùng cùng</p>
-                            <p class="text-[11px] text-indigo-700/80">Tạo link tích hợp sẵn URL & Key (không kèm Sync ID để bạn bè tự đặt mã riêng).</p>
-                        </div>
-                        <button type="button" onclick="copyShareInviteLink()" class="shrink-0 px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-xs transition flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
-                            </svg>
-                            <span>Copy Link Mời</span>
-                        </button>
-                    </div>
-                </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button onclick="disconnectSupabase()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition mr-auto">
-                    Ngắt kết nối
+                    Tắt đồng bộ
                 </button>
                 <button onclick="closeSupabaseModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Đóng
                 </button>
-                <button onclick="saveSupabaseConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
-                    Lưu & Kết nối
+                <button onclick="saveSupabaseConfig()" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+                    Kết nối
                 </button>
             </div>
         </div>
@@ -410,8 +365,12 @@ create policy "Public Sync Access" on public.tutor_tracker_data
     <script>
         // --- KHỞI TẠO DỮ LIỆU & TRẠNG THÁI ---
         const STORAGE_KEY = 'tutor_schedule_manager_v1';
-        const SUPABASE_CONFIG_KEY = 'tutor_supabase_config_v1';
+        const SYNC_ID_STORAGE_KEY = 'tutor_sync_id_v1';
         const SUPABASE_TABLE = 'tutor_tracker_data';
+
+        // Cố định URL và Anon Public Key tại đây (người dùng không cần nhập)
+        const SUPABASE_URL = 'https://cyftwepawbpmyjgvhkxu.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_qBdqvkylLplKHs56eXaB0w_UTmylPGR';
 
         const DEFAULT_YEAR = 2026;
         const DEFAULT_MONTH = 11; // Tháng 12 (0-indexed)
@@ -437,8 +396,6 @@ create policy "Public Sync Access" on public.tutor_tracker_data
         };
 
         let supabaseConfig = {
-            url: '',
-            anonKey: '',
             syncId: ''
         };
         let supabaseClient = null;
@@ -486,7 +443,7 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             }
         }
 
-        // Chuẩn hóa URL nếu người dùng lỡ copy link trang Dashboard (supabase.com/dashboard/project/<ref>)
+        // Chuẩn hóa URL nếu người dùng lỡ copy link trang Dashboard
         function normalizeSupabaseUrl(rawUrl) {
             let clean = (rawUrl || '').trim().replace(/\/+$/, '');
             const dashboardMatch = clean.match(/supabase\.com\/dashboard\/project\/([a-z0-9_-]+)/i);
@@ -499,95 +456,30 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             return clean;
         }
 
-        // --- QUẢN LÝ CẤU HÌNH & ĐỒNG BỘ SUPABASE ---
+        // --- QUẢN LÝ MÃ ĐỒNG BỘ SUPABASE ---
         function loadSupabaseConfig() {
             try {
-                const saved = localStorage.getItem(SUPABASE_CONFIG_KEY);
-                if (saved) {
-                    supabaseConfig = { ...supabaseConfig, ...JSON.parse(saved) };
+                const savedSyncId = localStorage.getItem(SYNC_ID_STORAGE_KEY);
+                if (savedSyncId) {
+                    supabaseConfig.syncId = savedSyncId.trim();
                 }
             } catch (e) {
-                console.error('Lỗi đọc cấu hình Supabase:', e);
-            }
-        }
-
-        // Kiểm tra tham số ?invite=... trên URL khi mở link chia sẻ từ bạn bè
-        function checkInviteLinkParams() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const inviteToken = params.get('invite');
-                if (!inviteToken) return false;
-
-                // Giải mã Base64 an toàn hỗ trợ Unicode
-                const decodedStr = decodeURIComponent(escape(atob(inviteToken)));
-                const inviteData = JSON.parse(decodedStr);
-
-                if (inviteData && inviteData.u && inviteData.k) {
-                    // Điền sẵn URL và Key, giữ nguyên Sync ID hiện tại (nếu có) hoặc để trống cho người mới tự đặt
-                    supabaseConfig.url = normalizeSupabaseUrl(inviteData.u);
-                    supabaseConfig.anonKey = inviteData.k;
-                    if (inviteData.s) {
-                        supabaseConfig.syncId = inviteData.s;
-                    }
-                    localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
-
-                    // Xóa tham số invite khỏi thanh địa chỉ cho gọn
-                    const cleanUrl = window.location.origin + window.location.pathname;
-                    window.history.replaceState({}, document.title, cleanUrl);
-                    return true;
-                }
-            } catch (e) {
-                console.error('Link mời không hợp lệ:', e);
-            }
-            return false;
-        }
-
-        // Tạo & copy đường link chia sẻ chứa sẵn URL và Key Supabase
-        function copyShareInviteLink() {
-            const rawUrl = document.getElementById('sb-url-input').value.trim();
-            const url = normalizeSupabaseUrl(rawUrl);
-            const anonKey = document.getElementById('sb-key-input').value.trim();
-
-            if (!url || !anonKey) {
-                showToast('Vui lòng nhập Supabase URL và Anon Key trước khi tạo link!', true);
-                return;
-            }
-
-            if (window.location.protocol === 'file:' || window.location.href.startsWith('about:') || window.location.href.startsWith('blob:')) {
-                showToast('Bạn cần đưa file lên web (như GitHub Pages) để gửi link cho bạn bè!', true);
-                return;
-            }
-
-            try {
-                // Chỉ đóng gói URL và Key, không kèm Sync ID để bạn bè tự đặt mã riêng tư của họ
-                const payload = JSON.stringify({ u: url, k: anonKey });
-                const token = btoa(unescape(encodeURIComponent(payload)));
-                const baseUrl = window.location.origin + window.location.pathname;
-                const shareUrl = `${baseUrl}?invite=${encodeURIComponent(token)}`;
-
-                const tempTextArea = document.createElement('textarea');
-                tempTextArea.value = shareUrl;
-                document.body.appendChild(tempTextArea);
-                tempTextArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempTextArea);
-
-                showToast('Đã copy Link Chia Sẻ! Gửi link này cho bạn bè mở là dùng được ngay.');
-            } catch (err) {
-                showToast('Không thể tạo link chia sẻ, vui lòng thử lại!', true);
+                console.error('Lỗi đọc mã đồng bộ:', e);
             }
         }
 
         function initSupabaseClient() {
-            if (!supabaseConfig.url || !supabaseConfig.anonKey || !supabaseConfig.syncId) {
+            const activeUrl = normalizeSupabaseUrl(SUPABASE_URL);
+            const activeKey = SUPABASE_ANON_KEY.trim();
+
+            if (!activeUrl || !activeKey || activeKey === 'DÁN_ANON_PUBLIC_KEY_CỦA_BẠN_VÀO_ĐÂY' || !supabaseConfig.syncId) {
                 supabaseClient = null;
                 setSyncStatus('offline', 'Chế độ Offline');
                 return false;
             }
             try {
                 if (typeof window.supabase !== 'undefined') {
-                    supabaseConfig.url = normalizeSupabaseUrl(supabaseConfig.url);
-                    supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+                    supabaseClient = window.supabase.createClient(activeUrl, activeKey);
                     // Bọc riêng Realtime WebSocket để không làm lỗi kết nối REST nếu chạy trong môi trường chặn WebSocket (như Canvas)
                     try {
                         subscribeRealtimeSync();
@@ -598,7 +490,7 @@ create policy "Public Sync Access" on public.tutor_tracker_data
                 }
             } catch (e) {
                 console.error('Lỗi khởi tạo Supabase Client:', e);
-                setSyncStatus('error', 'Lỗi cấu hình Cloud');
+                setSyncStatus('error', 'Lỗi cấu hình');
             }
             return false;
         }
@@ -625,7 +517,7 @@ create policy "Public Sync Access" on public.tutor_tracker_data
                                 mergeCloudPayload(payload.new.payload);
                                 saveLocalOnly();
                                 renderAll();
-                                setSyncStatus('synced', 'Đã đồng bộ Cloud');
+                                setSyncStatus('synced', 'Đã đồng bộ');
                             }
                         }
                     )
@@ -649,7 +541,7 @@ create policy "Public Sync Access" on public.tutor_tracker_data
 
         // Tải dữ liệu mới nhất từ Supabase về máy
         async function syncFromCloud(showNotification = false) {
-            if (!supabaseClient || !supabaseConfig.syncId) return { ok: false, message: 'Thiếu cấu hình' };
+            if (!supabaseClient || !supabaseConfig.syncId) return { ok: false, message: 'Thiếu mã đồng bộ' };
             
             const syncIcon = document.getElementById('sync-now-icon');
             if (syncIcon) syncIcon.classList.add('animate-spin');
@@ -668,26 +560,27 @@ create policy "Public Sync Access" on public.tutor_tracker_data
                     mergeCloudPayload(data.payload);
                     saveLocalOnly();
                     renderAll();
-                    setSyncStatus('synced', 'Đã đồng bộ Cloud');
-                    if (showNotification) showToast('Đã tải dữ liệu mới nhất từ Cloud!');
+                    setSyncStatus('synced', 'Đã đồng bộ');
+                    if (showNotification) showToast('Đã tải dữ liệu mới nhất!');
                 } else {
-                    // Nếu trên Cloud chưa có dữ liệu cho Sync ID này, đẩy dữ liệu hiện tại lên
+                    // Nếu trên server chưa có dữ liệu cho Sync ID này, đẩy dữ liệu hiện tại lên
                     const pushRes = await pushToCloud(true);
                     if (!pushRes.ok) throw pushRes.error;
-                    if (showNotification) showToast('Đã kết nối & khởi tạo dữ liệu lên Cloud!');
+                    if (showNotification) showToast('Đã kết nối & lưu dữ liệu đồng bộ!');
                 }
                 return { ok: true };
             } catch (err) {
-                console.error('Lỗi đồng bộ từ Supabase:', err);
-                setSyncStatus('error', 'Lỗi đồng bộ Cloud');
+                console.error('Lỗi đồng bộ:', err);
+                setSyncStatus('error', 'Lỗi đồng bộ');
                 const errMsg = err?.message || err?.error_description || JSON.stringify(err);
-                if (showNotification) showToast('Lỗi Supabase: ' + errMsg, true);
+                if (showNotification) showToast('Lỗi đồng bộ: ' + errMsg, true);
                 return { ok: false, error: err, message: errMsg };
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
             }
         }
-// ... existing code ... -->
+
+        // Đẩy dữ liệu hiện tại lên Supabase
         async function pushToCloud(silent = false) {
             if (!supabaseClient || !supabaseConfig.syncId) return { ok: false };
             try {
@@ -700,35 +593,33 @@ create policy "Public Sync Access" on public.tutor_tracker_data
                     }, { onConflict: 'sync_id' });
 
                 if (error) throw error;
-                setSyncStatus('synced', 'Đã đồng bộ Cloud');
+                setSyncStatus('synced', 'Đã đồng bộ');
                 return { ok: true };
             } catch (err) {
-                console.error('Lỗi đẩy dữ liệu lên Supabase:', err);
-                setSyncStatus('error', 'Lỗi lưu Cloud');
-                if (!silent) showToast('Không thể lưu lên Cloud, đã lưu tạm trên máy!', true);
+                console.error('Lỗi đẩy dữ liệu:', err);
+                setSyncStatus('error', 'Lỗi lưu đồng bộ');
+                if (!silent) showToast('Không thể đồng bộ lên server, đã lưu tạm trên máy!', true);
                 return { ok: false, error: err };
             }
         }
 
-        // Phân tích lỗi Supabase để đưa ra gợi ý sửa cụ thể
+        // Phân tích lỗi để đưa ra gợi ý sửa cụ thể
         function showSupabaseErrorInModal(rawMessage) {
             const box = document.getElementById('sb-error-box');
             const detailEl = document.getElementById('sb-error-detail');
             const hintEl = document.getElementById('sb-error-hint');
 
-            let hint = 'Kiểm tra lại Project URL (phải bắt đầu bằng https://) và kết nối mạng.';
+            let hint = 'Kiểm tra lại kết nối mạng hoặc thử lại sau giây lát.';
             const lower = (rawMessage || '').toLowerCase();
 
             if (lower.includes('does not exist') || lower.includes('42p01') || lower.includes('schema cache')) {
-                hint = '👉 Bạn chưa tạo bảng trên Supabase! Hãy bấm "Copy SQL" ở Bước 1 phía trên, dán vào SQL Editor trên Supabase và bấm Run.';
+                hint = '👉 Bảng dữ liệu chưa được tạo trên hệ thống.';
             } else if (lower.includes('invalid api key') || lower.includes('jwt') || lower.includes('apikey')) {
-                hint = '👉 API Key không hợp lệ. Vào Project Settings -> API trên Supabase và copy đúng khóa "anon public" (hoặc "Publishable key").';
-            } else if (lower.includes('secret api key') || lower.includes('forbidden')) {
-                hint = '👉 Bạn đang dán nhầm "service_role / secret key"! Hãy đổi sang dùng "anon public" hoặc "Publishable key".';
+                hint = '👉 API Key cấu hình trong mã nguồn chưa chính xác.';
             } else if (lower.includes('row-level security') || lower.includes('42501') || lower.includes('permission denied')) {
-                hint = '👉 Lỗi phân quyền RLS. Hãy chạy lại đủ 6 dòng lệnh SQL ở Bước 1 (bao gồm dòng create policy).';
+                hint = '👉 Chưa cấp quyền truy cập bảng dữ liệu trên hệ thống.';
             } else if (lower.includes('failed to fetch')) {
-                hint = '👉 Không gọi được tới máy chủ Supabase. Kiểm tra lại Project URL (không để dư dấu / hoặc khoảng trắng) hoặc tắt trình chặn quảng cáo.';
+                hint = '👉 Không thể kết nối tới máy chủ. Kiểm tra lại mạng Internet.';
             }
 
             detailEl.textContent = rawMessage || 'Lỗi không xác định';
@@ -740,10 +631,8 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             document.getElementById('sb-error-box').classList.add('hidden');
         }
 
-        // --- MODAL CÀI ĐẶT SUPABASE ---
+        // --- MODAL NHẬP MÃ ĐỒNG BỘ ---
         function openSupabaseModal() {
-            document.getElementById('sb-url-input').value = supabaseConfig.url || '';
-            document.getElementById('sb-key-input').value = supabaseConfig.anonKey || '';
             document.getElementById('sb-syncid-input').value = supabaseConfig.syncId || '';
             hideSupabaseErrorInModal();
 
@@ -751,24 +640,23 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-// ... existing code ... -->
+
         async function saveSupabaseConfig() {
             hideSupabaseErrorInModal();
-            const rawUrl = document.getElementById('sb-url-input').value.trim();
-            const url = normalizeSupabaseUrl(rawUrl);
-            const anonKey = document.getElementById('sb-key-input').value.trim();
             const syncId = document.getElementById('sb-syncid-input').value.trim();
 
-            if (!url || !anonKey || !syncId) {
-                showToast('Vui lòng nhập đủ URL, Anon Key và Mã đồng bộ!', true);
+            if (!syncId) {
+                showToast('Vui lòng nhập Mã đồng bộ cá nhân!', true);
                 return;
             }
 
-            // Cập nhật lại ô input nếu URL vừa được tự động chuẩn hóa từ link Dashboard
-            document.getElementById('sb-url-input').value = url;
+            if (!SUPABASE_ANON_KEY.trim() || SUPABASE_ANON_KEY.trim() === 'DÁN_ANON_PUBLIC_KEY_CỦA_BẠN_VÀO_ĐÂY') {
+                showSupabaseErrorInModal('Chưa điền SUPABASE_ANON_KEY cố định trong mã nguồn.');
+                return;
+            }
 
-            supabaseConfig = { url, anonKey, syncId };
-            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
+            supabaseConfig.syncId = syncId;
+            localStorage.setItem(SYNC_ID_STORAGE_KEY, syncId);
 
             if (initSupabaseClient()) {
                 const result = await syncFromCloud(true);
@@ -779,13 +667,13 @@ create policy "Public Sync Access" on public.tutor_tracker_data
                     showSupabaseErrorInModal(result?.message);
                 }
             } else {
-                showSupabaseErrorInModal('Không thể khởi tạo kết nối với URL/Key đã nhập.');
+                showSupabaseErrorInModal('Không thể khởi tạo kết nối đồng bộ.');
             }
         }
 
         function disconnectSupabase() {
-            supabaseConfig = { url: '', anonKey: '', syncId: '' };
-            localStorage.removeItem(SUPABASE_CONFIG_KEY);
+            supabaseConfig.syncId = '';
+            localStorage.removeItem(SYNC_ID_STORAGE_KEY);
             if (realtimeChannel && supabaseClient) {
                 supabaseClient.removeChannel(realtimeChannel);
                 realtimeChannel = null;
@@ -793,24 +681,13 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             supabaseClient = null;
             setSyncStatus('offline', 'Chế độ Offline');
             closeSupabaseModal();
-            showToast('Đã ngắt kết nối Cloud, chuyển sang lưu trên máy.');
+            showToast('Đã tắt đồng bộ, chuyển sang lưu trên máy.');
         }
 
         function closeSupabaseModal() {
             const modal = document.getElementById('supabase-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        function copySqlSnippet() {
-            const sqlText = document.getElementById('supabase-sql-code').textContent;
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = sqlText;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTextArea);
-            showToast('Đã copy đoạn mã SQL! Hãy dán vào SQL Editor trên Supabase.');
         }
 
         // --- LƯU & TẢI DỮ LIỆU CỤC BỘ + ĐỒNG BỘ CLOUD ---
@@ -847,7 +724,7 @@ create policy "Public Sync Access" on public.tutor_tracker_data
             saveLocalOnly();
             // Tự động đẩy lên Cloud sau 600ms ngừng thao tác (debounce)
             if (supabaseClient && supabaseConfig.syncId) {
-                setSyncStatus('syncing', 'Đang lưu Cloud...');
+                setSyncStatus('syncing', 'Đang lưu...');
                 clearTimeout(syncPushTimeout);
                 syncPushTimeout = setTimeout(() => {
                     pushToCloud(false);
@@ -1382,13 +1259,9 @@ create policy "Public Sync Access" on public.tutor_tracker_data
         window.onload = async function() {
             loadData();
             loadSupabaseConfig();
-            const openedFromInvite = checkInviteLinkParams();
             renderAll();
 
-            if (openedFromInvite) {
-                openSupabaseModal();
-                showToast('Đã nạp sẵn cấu hình từ Link Chia Sẻ! Hãy đặt Sync ID riêng của bạn.');
-            } else if (initSupabaseClient()) {
+            if (initSupabaseClient()) {
                 await syncFromCloud(false);
             }
         };
