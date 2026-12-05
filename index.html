@@ -107,30 +107,35 @@
     <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
         
         <!-- Khu vực chuyển Tab Học sinh & Cài đặt nhanh -->
-        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <!-- 2 Tab chuyển đổi học sinh -->
-                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl w-full sm:w-auto sm:min-w-[340px]">
-                    <button id="tab-hs1" onclick="switchStudent('hs1')" class="py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <span id="tab-name-hs1" class="truncate">Học sinh 1</span>
-                    </button>
-                    <button id="tab-hs2" onclick="switchStudent('hs2')" class="py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                        <span id="tab-name-hs2" class="truncate">Học sinh 2</span>
-                    </button>
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Danh sách Tab học sinh (Hỗ trợ thêm/xóa không giới hạn) -->
+                <div id="student-tabs-container" class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl flex-1">
+                    <!-- Các tab học sinh & nút "+ Thêm" sẽ được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Cài đặt tên, học phí/buổi & xóa học sinh đang chọn -->
+            <div class="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-3 flex-1">
+                    <div class="flex-1 sm:flex-initial min-w-[150px]">
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Tên học sinh</label>
+                        <input type="text" id="input-student-name" oninput="updateStudentInfo()" placeholder="Nhập tên..." class="w-full sm:w-44 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
+                    </div>
+                    <div class="flex-1 sm:flex-initial min-w-[140px]">
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Học phí / buổi (VNĐ)</label>
+                        <input type="number" id="input-student-rate" step="10000" min="0" oninput="updateStudentInfo()" placeholder="200000" class="w-full sm:w-40 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
+                    </div>
                 </div>
 
-                <!-- Cài đặt tên & học phí/buổi cho học sinh đang chọn -->
-                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                    <div class="flex-1 sm:flex-initial">
-                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Tên học sinh</label>
-                        <input type="text" id="input-student-name" oninput="updateStudentInfo()" placeholder="Nhập tên..." class="w-full sm:w-40 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
-                    </div>
-                    <div class="flex-1 sm:flex-initial">
-                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Học phí / buổi (VNĐ)</label>
-                        <input type="number" id="input-student-rate" step="10000" min="0" oninput="updateStudentInfo()" placeholder="200000" class="w-full sm:w-36 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
-                    </div>
+                <!-- Nút xóa học sinh hiện tại (chỉ hiện khi có từ 2 học sinh trở lên) -->
+                <div id="delete-student-wrapper" class="hidden">
+                    <button id="btn-delete-student" type="button" onclick="handleDeleteStudentClick()" class="px-3 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span id="btn-delete-student-text">Xóa học sinh này</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -218,10 +223,10 @@
                         </div>
                     </div>
 
-                    <!-- Tổng thu nhập gộp cả 2 học sinh trong tháng -->
+                    <!-- Tổng thu nhập gộp tất cả học sinh trong tháng -->
                     <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between mb-4">
                         <div>
-                            <p class="text-xs text-slate-300">Tổng thu nhập cả 2 học sinh</p>
+                            <p id="summary-all-title" class="text-xs text-slate-300">Tổng thu nhập tất cả học sinh</p>
                             <p class="text-[11px] text-slate-400" id="summary-both-sessions">Tổng cộng: 0 buổi</p>
                         </div>
                         <p id="summary-both-amount" class="text-lg font-bold text-amber-400">0 ₫</p>
@@ -375,9 +380,75 @@
         const DEFAULT_YEAR = 2026;
         const DEFAULT_MONTH = 11; // Tháng 12 (0-indexed)
 
+        // Bảng màu phân biệt tự động cho từng học sinh theo thứ tự
+        const STUDENT_THEMES = [
+            {
+                dot: 'bg-emerald-500',
+                tabActive: 'bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-emerald-500 border-emerald-600 text-white shadow-xs hover:bg-emerald-600',
+                badge: 'bg-emerald-50 text-emerald-700',
+                pill: 'bg-emerald-100 text-emerald-800',
+                amount: 'text-emerald-600',
+                btn: 'bg-emerald-600 hover:bg-emerald-700',
+                check: 'bg-emerald-500 border-emerald-500'
+            },
+            {
+                dot: 'bg-blue-500',
+                tabActive: 'bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-blue-500 border-blue-600 text-white shadow-xs hover:bg-blue-600',
+                badge: 'bg-blue-50 text-blue-700',
+                pill: 'bg-blue-100 text-blue-800',
+                amount: 'text-blue-600',
+                btn: 'bg-blue-600 hover:bg-blue-700',
+                check: 'bg-blue-500 border-blue-500'
+            },
+            {
+                dot: 'bg-violet-500',
+                tabActive: 'bg-white text-violet-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-violet-500 border-violet-600 text-white shadow-xs hover:bg-violet-600',
+                badge: 'bg-violet-50 text-violet-700',
+                pill: 'bg-violet-100 text-violet-800',
+                amount: 'text-violet-600',
+                btn: 'bg-violet-600 hover:bg-violet-700',
+                check: 'bg-violet-500 border-violet-500'
+            },
+            {
+                dot: 'bg-amber-500',
+                tabActive: 'bg-white text-amber-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-amber-500 border-amber-600 text-white shadow-xs hover:bg-amber-600',
+                badge: 'bg-amber-50 text-amber-700',
+                pill: 'bg-amber-100 text-amber-800',
+                amount: 'text-amber-600',
+                btn: 'bg-amber-600 hover:bg-amber-700',
+                check: 'bg-amber-500 border-amber-500'
+            },
+            {
+                dot: 'bg-rose-500',
+                tabActive: 'bg-white text-rose-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-rose-500 border-rose-600 text-white shadow-xs hover:bg-rose-600',
+                badge: 'bg-rose-50 text-rose-700',
+                pill: 'bg-rose-100 text-rose-800',
+                amount: 'text-rose-600',
+                btn: 'bg-rose-600 hover:bg-rose-700',
+                check: 'bg-rose-500 border-rose-500'
+            },
+            {
+                dot: 'bg-cyan-500',
+                tabActive: 'bg-white text-cyan-700 shadow-xs ring-1 ring-slate-200/60',
+                cellTaught: 'bg-cyan-500 border-cyan-600 text-white shadow-xs hover:bg-cyan-600',
+                badge: 'bg-cyan-50 text-cyan-700',
+                pill: 'bg-cyan-100 text-cyan-800',
+                amount: 'text-cyan-600',
+                btn: 'bg-cyan-600 hover:bg-cyan-700',
+                check: 'bg-cyan-500 border-cyan-500'
+            }
+        ];
+
         let currentYear = DEFAULT_YEAR;
         let currentMonth = DEFAULT_MONTH;
         let selectedDateKey = null;
+        let deleteConfirmTimer = null;
+        let isConfirmingDelete = false;
 
         let appData = {
             activeStudent: 'hs1',
@@ -401,6 +472,28 @@
         let supabaseClient = null;
         let realtimeChannel = null;
         let syncPushTimeout = null;
+
+        function getStudentKeys() {
+            return Object.keys(appData.students || {});
+        }
+
+        function getStudentTheme(studentKey) {
+            const keys = getStudentKeys();
+            const idx = Math.max(0, keys.indexOf(studentKey));
+            return STUDENT_THEMES[idx % STUDENT_THEMES.length];
+        }
+
+        function ensureValidActiveStudent() {
+            const keys = getStudentKeys();
+            if (keys.length === 0) {
+                appData.students = {
+                    hs1: { name: 'Học sinh 1', rate: 200000, records: {} }
+                };
+                appData.activeStudent = 'hs1';
+            } else if (!appData.students[appData.activeStudent]) {
+                appData.activeStudent = keys[0];
+            }
+        }
 
         // Cập nhật trạng thái đồng bộ trên thanh tiêu đề
         function setSyncStatus(state, text) {
@@ -443,7 +536,6 @@
             }
         }
 
-        // Chuẩn hóa URL nếu người dùng lỡ copy link trang Dashboard
         function normalizeSupabaseUrl(rawUrl) {
             let clean = (rawUrl || '').trim().replace(/\/+$/, '');
             const dashboardMatch = clean.match(/supabase\.com\/dashboard\/project\/([a-z0-9_-]+)/i);
@@ -456,7 +548,7 @@
             return clean;
         }
 
-        // --- QUẢN LÝ MÃ ĐỒNG BỘ SUPABASE ---
+        // Chỉ tải Sync ID từ trình duyệt (URL & Key đã cố định trong code)
         function loadSupabaseConfig() {
             try {
                 const savedSyncId = localStorage.getItem(SYNC_ID_STORAGE_KEY);
@@ -464,7 +556,7 @@
                     supabaseConfig.syncId = savedSyncId.trim();
                 }
             } catch (e) {
-                console.error('Lỗi đọc mã đồng bộ:', e);
+                console.error('Lỗi đọc Sync ID:', e);
             }
         }
 
@@ -529,14 +621,21 @@
 
         function mergeCloudPayload(cloudPayload) {
             if (!cloudPayload || !cloudPayload.students) return;
-            appData = {
-                ...appData,
-                activeStudent: cloudPayload.activeStudent || appData.activeStudent,
-                students: {
-                    hs1: { ...appData.students.hs1, ...(cloudPayload.students.hs1 || {}) },
-                    hs2: { ...appData.students.hs2, ...(cloudPayload.students.hs2 || {}) }
-                }
-            };
+            const mergedStudents = {};
+            Object.keys(cloudPayload.students).forEach(key => {
+                mergedStudents[key] = {
+                    name: 'Học sinh',
+                    rate: 200000,
+                    records: {},
+                    ...(appData.students[key] || {}),
+                    ...(cloudPayload.students[key] || {})
+                };
+            });
+            if (Object.keys(mergedStudents).length > 0) {
+                appData.students = mergedStudents;
+                appData.activeStudent = cloudPayload.activeStudent || appData.activeStudent;
+                ensureValidActiveStudent();
+            }
         }
 
         // Tải dữ liệu mới nhất từ Supabase về máy
@@ -696,15 +795,22 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (parsed && parsed.students) {
+                    if (parsed && parsed.students && Object.keys(parsed.students).length > 0) {
+                        const loadedStudents = {};
+                        Object.keys(parsed.students).forEach(key => {
+                            loadedStudents[key] = {
+                                name: 'Học sinh',
+                                rate: 200000,
+                                records: {},
+                                ...(parsed.students[key] || {})
+                            };
+                        });
                         appData = {
                             ...appData,
                             ...parsed,
-                            students: {
-                                hs1: { ...appData.students.hs1, ...(parsed.students.hs1 || {}) },
-                                hs2: { ...appData.students.hs2, ...(parsed.students.hs2 || {}) }
-                            }
+                            students: loadedStudents
                         };
+                        ensureValidActiveStudent();
                     }
                 }
             } catch (e) {
@@ -724,7 +830,7 @@
             saveLocalOnly();
             // Tự động đẩy lên Cloud sau 600ms ngừng thao tác (debounce)
             if (supabaseClient && supabaseConfig.syncId) {
-                setSyncStatus('syncing', 'Đang lưu...');
+                setSyncStatus('syncing', 'Đang lưu đồng bộ...');
                 clearTimeout(syncPushTimeout);
                 syncPushTimeout = setTimeout(() => {
                     pushToCloud(false);
@@ -774,19 +880,94 @@
             }, 3000);
         }
 
-        // --- CHUYỂN ĐỔI HỌC SINH & CẬP NHẬT THÔNG TIN ---
+        // --- CHUYỂN ĐỔI, THÊM & XÓA HỌC SINH ---
+        function resetDeleteConfirmState() {
+            isConfirmingDelete = false;
+            clearTimeout(deleteConfirmTimer);
+            const btn = document.getElementById('btn-delete-student');
+            const txt = document.getElementById('btn-delete-student-text');
+            if (btn && txt) {
+                btn.className = 'px-3 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition flex items-center gap-1.5';
+                txt.textContent = 'Xóa học sinh này';
+            }
+        }
+
         function switchStudent(studentKey) {
+            if (!appData.students[studentKey]) return;
+            resetDeleteConfirmState();
             appData.activeStudent = studentKey;
             saveData();
             renderAll();
         }
 
+        function addNewStudent() {
+            resetDeleteConfirmState();
+            const keys = getStudentKeys();
+            let nextNum = keys.length + 1;
+            let newKey = `hs${nextNum}`;
+            while (appData.students[newKey]) {
+                nextNum++;
+                newKey = `hs${nextNum}`;
+            }
+
+            // Lấy mức học phí mặc định theo học sinh hiện tại cho tiện
+            const currentRate = appData.students[appData.activeStudent]?.rate ?? 200000;
+            appData.students[newKey] = {
+                name: `Học sinh ${nextNum}`,
+                rate: currentRate,
+                records: {}
+            };
+            appData.activeStudent = newKey;
+            saveData();
+            renderAll();
+            showToast(`Đã thêm Học sinh ${nextNum}!`);
+
+            // Tự động focus vào ô nhập tên để sửa ngay
+            const nameInput = document.getElementById('input-student-name');
+            if (nameInput) {
+                nameInput.focus();
+                nameInput.select();
+            }
+        }
+
+        function handleDeleteStudentClick() {
+            const keys = getStudentKeys();
+            if (keys.length <= 1) {
+                showToast('Cần giữ lại ít nhất 1 học sinh!', true);
+                return;
+            }
+
+            if (!isConfirmingDelete) {
+                isConfirmingDelete = true;
+                const btn = document.getElementById('btn-delete-student');
+                const txt = document.getElementById('btn-delete-student-text');
+                btn.className = 'px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition flex items-center gap-1.5 shadow-xs';
+                txt.textContent = 'Bấm lần nữa để xác nhận xóa';
+
+                deleteConfirmTimer = setTimeout(() => {
+                    resetDeleteConfirmState();
+                }, 4000);
+                return;
+            }
+
+            const activeKey = appData.activeStudent;
+            const deletedName = appData.students[activeKey]?.name || 'học sinh';
+            delete appData.students[activeKey];
+            resetDeleteConfirmState();
+            ensureValidActiveStudent();
+            saveData();
+            renderAll();
+            showToast(`Đã xóa ${deletedName}.`);
+        }
+
         function updateStudentInfo() {
             const active = appData.activeStudent;
+            const keys = getStudentKeys();
+            const idx = Math.max(0, keys.indexOf(active));
             const nameInput = document.getElementById('input-student-name').value.trim();
             const rateInput = parseInt(document.getElementById('input-student-rate').value, 10);
 
-            appData.students[active].name = nameInput || (active === 'hs1' ? 'Học sinh 1' : 'Học sinh 2');
+            appData.students[active].name = nameInput || `Học sinh ${idx + 1}`;
             appData.students[active].rate = isNaN(rateInput) || rateInput < 0 ? 0 : rateInput;
 
             saveData();
@@ -821,24 +1002,55 @@
         }
 
         function renderTabs() {
+            ensureValidActiveStudent();
             const active = appData.activeStudent;
-            const isHs1 = active === 'hs1';
+            const keys = getStudentKeys();
+            const container = document.getElementById('student-tabs-container');
+            container.innerHTML = '';
 
-            // Cập nhật tên hiển thị trên 2 nút Tab
-            document.getElementById('tab-name-hs1').textContent = appData.students.hs1.name;
-            document.getElementById('tab-name-hs2').textContent = appData.students.hs2.name;
+            keys.forEach((key) => {
+                const st = appData.students[key];
+                const theme = getStudentTheme(key);
+                const isActive = key === active;
 
-            const tab1 = document.getElementById('tab-hs1');
-            const tab2 = document.getElementById('tab-hs2');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => switchStudent(key);
+                btn.className = isActive
+                    ? `py-2 px-3.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 max-w-[180px] ${theme.tabActive}`
+                    : 'py-2 px-3.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 max-w-[180px] text-slate-600 hover:text-slate-900 hover:bg-white/50';
 
-            if (isHs1) {
-                tab1.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/60';
-                tab2.className = 'py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
-                document.getElementById('legend-taught-dot').className = 'w-3 h-3 rounded bg-emerald-500 inline-block';
+                btn.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span>
+                    <span class="truncate">${escapeHtml(st.name)}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Nút "+ Thêm học sinh"
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.onclick = addNewStudent;
+            addBtn.title = 'Thêm học sinh mới';
+            addBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-white transition-all flex items-center gap-1 border border-dashed border-slate-300 hover:border-indigo-300';
+            addBtn.innerHTML = `
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Thêm HS</span>
+            `;
+            container.appendChild(addBtn);
+
+            // Cập nhật chấm chú thích màu "Đã dạy" trên lịch
+            const activeTheme = getStudentTheme(active);
+            document.getElementById('legend-taught-dot').className = `w-3 h-3 rounded ${activeTheme.dot} inline-block`;
+
+            // Hiện/ẩn nút xóa học sinh (chỉ hiện khi có từ 2 học sinh trở lên)
+            const deleteWrapper = document.getElementById('delete-student-wrapper');
+            if (keys.length > 1) {
+                deleteWrapper.classList.remove('hidden');
             } else {
-                tab2.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/60';
-                tab1.className = 'py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
-                document.getElementById('legend-taught-dot').className = 'w-3 h-3 rounded bg-blue-500 inline-block';
+                deleteWrapper.classList.add('hidden');
             }
 
             // Điền giá trị vào ô nhập Tên & Học phí
@@ -856,7 +1068,7 @@
 
         function renderCalendar() {
             const active = appData.activeStudent;
-            const isHs1 = active === 'hs1';
+            const theme = getStudentTheme(active);
             const studentRecords = appData.students[active].records || {};
 
             // Tiêu đề tháng/năm
@@ -891,14 +1103,10 @@
                 cell.type = 'button';
                 cell.onclick = () => openDayModal(dateKey, day);
 
-                // Phối màu theo học sinh (HS1: Emerald, HS2: Blue)
+                // Phối màu theo học sinh đang chọn
                 let baseClasses = 'day-cell relative aspect-square rounded-xl p-1.5 sm:p-2 flex flex-col items-center justify-between border text-left focus:outline-none ';
                 if (isTaught) {
-                    if (isHs1) {
-                        baseClasses += 'bg-emerald-500 border-emerald-600 text-white shadow-xs hover:bg-emerald-600';
-                    } else {
-                        baseClasses += 'bg-blue-500 border-blue-600 text-white shadow-xs hover:bg-blue-600';
-                    }
+                    baseClasses += theme.cellTaught;
                 } else {
                     baseClasses += 'bg-white border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-slate-50';
                 }
@@ -951,7 +1159,7 @@
 
         function renderSummary() {
             const active = appData.activeStudent;
-            const isHs1 = active === 'hs1';
+            const theme = getStudentTheme(active);
             const student = appData.students[active];
             const monthPrefix = getMonthPrefix(currentYear, currentMonth);
 
@@ -980,21 +1188,18 @@
             document.getElementById('summary-student-title').textContent = student.name;
             const badge = document.getElementById('summary-badge');
             badge.textContent = `Tháng ${currentMonth + 1}/${currentYear}`;
-            badge.className = isHs1
-                ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700'
-                : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700';
+            badge.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${theme.badge}`;
 
             document.getElementById('summary-sessions').textContent = taughtCount;
             const amountEl = document.getElementById('summary-amount');
             amountEl.textContent = formatCurrency(totalAmount);
-            amountEl.className = isHs1
-                ? 'text-xl sm:text-2xl font-bold text-emerald-600 truncate'
-                : 'text-xl sm:text-2xl font-bold text-blue-600 truncate';
+            amountEl.className = `text-xl sm:text-2xl font-bold ${theme.amount} truncate`;
 
-            // Tính tổng gộp cả 2 học sinh trong tháng này
-            let bothSessions = 0;
-            let bothAmount = 0;
-            ['hs1', 'hs2'].forEach(key => {
+            // Tính tổng gộp tất cả học sinh trong tháng này
+            const allKeys = getStudentKeys();
+            let allSessions = 0;
+            let allAmount = 0;
+            allKeys.forEach(key => {
                 const st = appData.students[key];
                 const stRecords = st.records || {};
                 let count = 0;
@@ -1003,12 +1208,13 @@
                         count++;
                     }
                 });
-                bothSessions += count;
-                bothAmount += count * (st.rate || 0);
+                allSessions += count;
+                allAmount += count * (st.rate || 0);
             });
 
-            document.getElementById('summary-both-sessions').textContent = `Tổng cộng: ${bothSessions} buổi`;
-            document.getElementById('summary-both-amount').textContent = formatCurrency(bothAmount);
+            document.getElementById('summary-all-title').textContent = `Tổng thu nhập cả ${allKeys.length} học sinh`;
+            document.getElementById('summary-both-sessions').textContent = `Tổng cộng: ${allSessions} buổi`;
+            document.getElementById('summary-both-amount').textContent = formatCurrency(allAmount);
 
             // Render danh sách chi tiết các buổi trong tháng
             const listEl = document.getElementById('monthly-details-list');
@@ -1036,7 +1242,7 @@
                 row.className = 'p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 cursor-pointer transition flex items-start justify-between gap-3';
 
                 const statusPill = item.taught
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${isHs1 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">Đã dạy</span>`
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${theme.pill}">Đã dạy</span>`
                     : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-800">Chỉ ghi chú</span>`;
 
                 const noteHtml = item.note && item.note.trim() !== ''
@@ -1069,7 +1275,7 @@
         function openDayModal(dateKey, day) {
             selectedDateKey = dateKey;
             const active = appData.activeStudent;
-            const isHs1 = active === 'hs1';
+            const theme = getStudentTheme(active);
             const student = appData.students[active];
             const record = (student.records && student.records[dateKey]) || { taught: false, note: '' };
 
@@ -1078,9 +1284,7 @@
 
             const studentBadge = document.getElementById('modal-student-badge');
             studentBadge.textContent = student.name;
-            studentBadge.className = isHs1
-                ? 'text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800'
-                : 'text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800';
+            studentBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded ${theme.pill}`;
 
             document.getElementById('modal-date-title').textContent = `${weekdays[dateObj.getDay()]}, ${padZero(day)}/${padZero(currentMonth + 1)}/${currentYear}`;
 
@@ -1090,9 +1294,7 @@
             document.getElementById('modal-note-input').value = record.note || '';
 
             const saveBtn = document.getElementById('modal-save-btn');
-            saveBtn.className = isHs1
-                ? 'px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition'
-                : 'px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition';
+            saveBtn.className = `px-5 py-2 text-sm font-semibold text-white ${theme.btn} rounded-xl shadow-sm transition`;
 
             updateModalToggleUI();
 
@@ -1104,12 +1306,10 @@
         function updateModalToggleUI() {
             const isChecked = document.getElementById('modal-taught-checkbox').checked;
             const iconBox = document.getElementById('modal-check-icon');
-            const isHs1 = appData.activeStudent === 'hs1';
+            const theme = getStudentTheme(appData.activeStudent);
 
             if (isChecked) {
-                iconBox.className = isHs1
-                    ? 'w-6 h-6 rounded-lg flex items-center justify-center bg-emerald-500 border-2 border-emerald-500 text-white transition'
-                    : 'w-6 h-6 rounded-lg flex items-center justify-center bg-blue-500 border-2 border-blue-500 text-white transition';
+                iconBox.className = `w-6 h-6 rounded-lg flex items-center justify-center ${theme.check} border-2 text-white transition`;
             } else {
                 iconBox.className = 'w-6 h-6 rounded-lg flex items-center justify-center border-2 border-slate-300 text-transparent transition';
             }
@@ -1229,8 +1429,9 @@
             reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
-                    if (imported && imported.students && imported.students.hs1 && imported.students.hs2) {
+                    if (imported && imported.students && Object.keys(imported.students).length > 0) {
                         appData = imported;
+                        ensureValidActiveStudent();
                         saveData();
                         renderAll();
                         showToast('Đã khôi phục dữ liệu thành công!');
