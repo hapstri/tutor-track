@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Lịch Dạy Gia Sư</title>
+    <!-- Tải Tailwind CSS để tạo giao diện hiện đại, tối giản và chuẩn responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải thư viện Supabase JS v2 qua CDN để đồng bộ dữ liệu Cloud -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Font chữ Inter hỗ trợ tiếng Việt mượt mà -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hiệu ứng chuyển mượt mà cho các ô ngày */
+        .day-cell {
+            transition: all 0.15s ease-in-out;
+        }
+        .day-cell:active {
+            transform: scale(0.96);
+        }
+        /* Tùy chỉnh thanh cuộn gọn gàng */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Thông báo nổi (Toast Notification) thay thế cho alert() -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+        <svg id="toast-icon" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Đã lưu thành công!</span>
+    </div>
+
+    <!-- Header & Công cụ sao lưu -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sổ Tay Gia Sư</h1>
+                        <!-- Trạng thái đồng bộ Cloud -->
+                        <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            <span id="sync-status-text">Chế độ Offline</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">Theo dõi buổi dạy & tổng kết học phí hàng tháng</p>
+                </div>
+            </div>
+
+            <!-- Nút Đồng bộ Cloud, Cài đặt Supabase & Xuất/Nhập JSON -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ Cloud">
+                    <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Đồng bộ</span>
+                </button>
+                <button onclick="openSupabaseModal()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Cấu hình đồng bộ Supabase">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span>Cloud</span>
+                </button>
+                <button onclick="exportData()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="Tải file sao lưu dữ liệu">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Xuất JSON</span>
+                </button>
+                <label class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Khôi phục dữ liệu từ file JSON">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Nhập JSON</span>
+                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+        
+        <!-- Khu vực chuyển Tab Học sinh & Cài đặt nhanh -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- 2 Tab chuyển đổi học sinh -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl w-full sm:w-auto sm:min-w-[340px]">
+                    <button id="tab-hs1" onclick="switchStudent('hs1')" class="py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span id="tab-name-hs1" class="truncate">Học sinh 1</span>
+                    </button>
+                    <button id="tab-hs2" onclick="switchStudent('hs2')" class="py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <span id="tab-name-hs2" class="truncate">Học sinh 2</span>
+                    </button>
+                </div>
+
+                <!-- Cài đặt tên & học phí/buổi cho học sinh đang chọn -->
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <div class="flex-1 sm:flex-initial">
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Tên học sinh</label>
+                        <input type="text" id="input-student-name" oninput="updateStudentInfo()" placeholder="Nhập tên..." class="w-full sm:w-40 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
+                    </div>
+                    <div class="flex-1 sm:flex-initial">
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Học phí / buổi (VNĐ)</label>
+                        <input type="number" id="input-student-rate" step="10000" min="0" oninput="updateStudentInfo()" placeholder="200000" class="w-full sm:w-36 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bố cục chính: Lịch tháng (Trái) & Tổng kết thanh toán (Phải) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- CỘT TRÁI: LỊCH THÁNG (7/12 cột trên desktop) -->
+            <section class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <!-- Thanh điều hướng Tháng/Năm -->
+                <div class="flex items-center justify-between mb-4">
+                    <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition" title="Tháng trước">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <div class="text-center">
+                        <h2 id="calendar-month-title" class="text-base sm:text-lg font-bold text-slate-800 capitalize">Tháng 12, 2026</h2>
+                        <button onclick="goToDefaultMonth()" class="text-xs text-slate-500 hover:text-slate-800 underline decoration-dotted mt-0.5">Về tháng 12/2026</button>
+                    </div>
+
+                    <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition" title="Tháng sau">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Chú thích màu sắc -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-3 px-1">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center gap-1.5">
+                            <span id="legend-taught-dot" class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+                            Đã dạy
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+                            Có ghi chú
+                        </span>
+                    </div>
+                    <span class="italic text-[11px]">Bấm vào ngày để đánh dấu & ghi chú</span>
+                </div>
+
+                <!-- Tiêu đề các thứ trong tuần (Thứ 2 -> Chủ nhật) -->
+                <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
+                    <div class="text-xs font-semibold text-slate-500 py-1">T2</div>
+                    <div class="text-xs font-semibold text-slate-500 py-1">T3</div>
+                    <div class="text-xs font-semibold text-slate-500 py-1">T4</div>
+                    <div class="text-xs font-semibold text-slate-500 py-1">T5</div>
+                    <div class="text-xs font-semibold text-slate-500 py-1">T6</div>
+                    <div class="text-xs font-semibold text-slate-500 py-1">T7</div>
+                    <div class="text-xs font-semibold text-rose-500 py-1">CN</div>
+                </div>
+
+                <!-- Lưới các ngày trong tháng -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    <!-- Các ô ngày sẽ được render bằng JavaScript -->
+                </div>
+            </section>
+
+            <!-- CỘT PHẢI: TỔNG KẾT THANH TOÁN & BÁO CÁO (5/12 cột trên desktop) -->
+            <section class="lg:col-span-5 space-y-5">
+                
+                <!-- Thẻ Tổng kết của học sinh đang chọn -->
+                <div id="summary-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng kết tháng</span>
+                            <h3 id="summary-student-title" class="text-lg font-bold text-slate-800">Học sinh 1</h3>
+                        </div>
+                        <span id="summary-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                            Tháng 12/2026
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                            <p class="text-xs text-slate-500 mb-1">Số buổi đã dạy</p>
+                            <p class="text-2xl font-bold text-slate-800"><span id="summary-sessions">0</span> <span class="text-sm font-normal text-slate-500">buổi</span></p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                            <p class="text-xs text-slate-500 mb-1">Thành tiền</p>
+                            <p id="summary-amount" class="text-xl sm:text-2xl font-bold text-emerald-600 truncate">0 ₫</p>
+                        </div>
+                    </div>
+
+                    <!-- Tổng thu nhập gộp cả 2 học sinh trong tháng -->
+                    <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-xs text-slate-300">Tổng thu nhập cả 2 học sinh</p>
+                            <p class="text-[11px] text-slate-400" id="summary-both-sessions">Tổng cộng: 0 buổi</p>
+                        </div>
+                        <p id="summary-both-amount" class="text-lg font-bold text-amber-400">0 ₫</p>
+                    </div>
+
+                    <!-- Nút Copy báo cáo tháng gửi phụ huynh -->
+                    <button onclick="copyMonthlyReport()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                        <span>Copy báo cáo tháng gửi phụ huynh</span>
+                    </button>
+                </div>
+
+                <!-- Danh sách chi tiết các buổi đã dạy & ghi chú trong tháng -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center justify-between">
+                        <span>Chi tiết các buổi trong tháng</span>
+                        <span id="detail-count" class="text-xs font-medium text-slate-400">0 mục</span>
+                    </h4>
+                    
+                    <div id="monthly-details-list" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+                        <!-- Danh sách buổi học render bằng JS -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL CHỈNH SỬA BUỔI DẠY & GHI CHÚ KHI BẤM VÀO NGÀY -->
+    <div id="day-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <span id="modal-student-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Học sinh 1</span>
+                    <h3 id="modal-date-title" class="text-lg font-bold text-slate-800 mt-1">Thứ Bảy, 05/12/2026</h3>
+                </div>
+                <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="py-4 space-y-4">
+                <!-- Công tắc bật/tắt trạng thái Đã dạy -->
+                <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition select-none">
+                    <div class="flex items-center gap-3">
+                        <div id="modal-check-icon" class="w-6 h-6 rounded-lg flex items-center justify-center border-2 border-slate-300 text-white transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Đánh dấu Đã dạy</p>
+                            <p class="text-xs text-slate-500">Tính vào tổng buổi thanh toán cuối tháng</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="modal-taught-checkbox" class="sr-only" onchange="updateModalToggleUI()">
+                </label>
+
+                <!-- Ô nhập Ghi chú (Note) -->
+                <div>
+                    <label for="modal-note-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Ghi chú buổi học (Nội dung bài, BTVN, dạy bù...)
+                    </label>
+                    <textarea id="modal-note-input" rows="3" placeholder="Ví dụ: Ôn tập chương 2, giao đề luyện tập số 3..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button onclick="clearDayData()" class="px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition mr-auto">
+                    Xóa dữ liệu ngày này
+                </button>
+                <button onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                    Hủy
+                </button>
+                <button onclick="saveDayData()" id="modal-save-btn" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                    Lưu lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CÀI ĐẶT SUPABASE CLOUD SYNC -->
+    <div id="supabase-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Cài đặt đồng bộ Supabase</h3>
+                        <p class="text-xs text-slate-500">Đồng bộ tự động giữa điện thoại và laptop</p>
+                    </div>
+                </div>
+                <button onclick="closeSupabaseModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="py-4 space-y-4">
+                <!-- Hướng dẫn tạo bảng SQL nhanh -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-700">Bước 1: Chạy lệnh SQL này trong Supabase SQL Editor</span>
+                        <button onclick="copySqlSnippet()" class="px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-md transition">
+                            Copy SQL
+                        </button>
+                    </div>
+                    <pre id="supabase-sql-code" class="text-[11px] font-mono bg-slate-900 text-emerald-300 p-2.5 rounded-lg overflow-x-auto leading-relaxed">create table if not exists tutor_tracker_data (
+  sync_id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table tutor_tracker_data enable row level security;
+create policy "Public Sync Access" on tutor_tracker_data
+  for all using (true) with check (true);</pre>
+                </div>
+
+                <!-- Form nhập thông tin kết nối -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+                        <input type="url" id="sb-url-input" placeholder="https://xyzcompany.supabase.co" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
+                        <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Mã đồng bộ bí mật (Sync ID)
+                            <span class="font-normal text-slate-400">- Nhập giống nhau trên điện thoại & laptop</span>
+                        </label>
+                        <input type="text" id="sb-syncid-input" placeholder="VD: giasu-hanoi-2026" class="w-full px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <!-- Khu vực Tạo Link Chia Sẻ cho bạn bè -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-semibold text-indigo-900">Chia sẻ nhanh cho bạn bè dùng cùng</p>
+                            <p class="text-[11px] text-indigo-700/80">Tạo link tích hợp sẵn URL & Key (không kèm Sync ID để bạn bè tự đặt mã riêng).</p>
+                        </div>
+                        <button type="button" onclick="copyShareInviteLink()" class="shrink-0 px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-xs transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                            </svg>
+                            <span>Copy Link Mời</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button onclick="disconnectSupabase()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition mr-auto">
+                    Ngắt kết nối
+                </button>
+                <button onclick="closeSupabaseModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                    Đóng
+                </button>
+                <button onclick="saveSupabaseConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+                    Lưu & Kết nối
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KHỞI TẠO DỮ LIỆU & TRẠNG THÁI ---
+        const STORAGE_KEY = 'tutor_schedule_manager_v1';
+        const SUPABASE_CONFIG_KEY = 'tutor_supabase_config_v1';
+        const SUPABASE_TABLE = 'tutor_tracker_data';
+        
+        // Mặc định hiển thị tháng 12/2026
+        const DEFAULT_YEAR = 2026;
+        const DEFAULT_MONTH = 11; // 0-indexed: 11 là tháng 12
+
+        // Biến quản lý kết nối Supabase
+        let supabaseClient = null;
+        let supabaseConfig = {
+            url: '',
+            anonKey: '',
+            syncId: ''
+        };
+        let syncPushTimeout = null;
+        let realtimeChannel = null;
+
+        // Cấu trúc dữ liệu mặc định
+        let appData = {
+            activeStudent: 'hs1',
+            students: {
+                hs1: {
+                    name: 'Học sinh 1',
+                    rate: 250000,
+                    records: {} // Dạng: "2026-12-05": { taught: true, note: "Bài tập hình học" }
+                },
+                hs2: {
+                    name: 'Học sinh 2',
+                    rate: 200000,
+                    records: {}
+                }
+            }
+        };
+
+        let currentYear = DEFAULT_YEAR;
+        let currentMonth = DEFAULT_MONTH;
+        let selectedDateKey = null; // Lưu ngày đang mở trong modal (VD: "2026-12-05")
+
+        // --- CẬP NHẬT TRẠNG THÁI ĐỒNG BỘ TRÊN HEADER ---
+        function setSyncStatus(state, text) {
+            const badge = document.getElementById('sync-status-badge');
+            const dot = document.getElementById('sync-status-dot');
+            const textEl = document.getElementById('sync-status-text');
+            const syncBtn = document.getElementById('btn-sync-now');
+
+            textEl.textContent = text;
+
+            if (state === 'synced') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+                syncBtn.classList.remove('hidden');
+                syncBtn.classList.add('flex');
+            } else if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
+                syncBtn.classList.remove('hidden');
+                syncBtn.classList.add('flex');
+            } else if (state === 'error') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/60';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+                syncBtn.classList.remove('hidden');
+                syncBtn.classList.add('flex');
+            } else {
+                // Offline
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                syncBtn.classList.add('hidden');
+                syncBtn.classList.remove('flex');
+            }
+        }
+
+        // --- QUẢN LÝ CẤU HÌNH & ĐỒNG BỘ SUPABASE ---
+        function loadSupabaseConfig() {
+            try {
+                const saved = localStorage.getItem(SUPABASE_CONFIG_KEY);
+                if (saved) {
+                    supabaseConfig = { ...supabaseConfig, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('Lỗi đọc cấu hình Supabase:', e);
+            }
+        }
+
+        // Kiểm tra tham số ?invite=... trên URL khi mở link chia sẻ từ bạn bè
+        function checkInviteLinkParams() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const inviteToken = params.get('invite');
+                if (!inviteToken) return false;
+
+                // Giải mã Base64 an toàn hỗ trợ Unicode
+                const decodedStr = decodeURIComponent(escape(atob(inviteToken)));
+                const inviteData = JSON.parse(decodedStr);
+
+                if (inviteData && inviteData.u && inviteData.k) {
+                    // Điền sẵn URL và Key, giữ nguyên Sync ID hiện tại (nếu có) hoặc để trống cho người mới tự đặt
+                    supabaseConfig.url = inviteData.u;
+                    supabaseConfig.anonKey = inviteData.k;
+                    if (inviteData.s) {
+                        supabaseConfig.syncId = inviteData.s;
+                    }
+                    localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
+
+                    // Xóa tham số invite khỏi thanh địa chỉ cho gọn
+                    const cleanUrl = window.location.origin + window.location.pathname;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                    return true;
+                }
+            } catch (e) {
+                console.error('Link mời không hợp lệ:', e);
+            }
+            return false;
+        }
+
+        // Tạo & copy đường link chia sẻ chứa sẵn URL và Key Supabase
+        function copyShareInviteLink() {
+            const url = document.getElementById('sb-url-input').value.trim();
+            const anonKey = document.getElementById('sb-key-input').value.trim();
+
+            if (!url || !anonKey) {
+                showToast('Vui lòng nhập Supabase URL và Anon Key trước khi tạo link!', true);
+                return;
+            }
+
+            if (window.location.protocol === 'file:' || window.location.href.startsWith('about:') || window.location.href.startsWith('blob:')) {
+                showToast('Bạn cần đưa file lên web (như GitHub Pages) để gửi link cho bạn bè!', true);
+                return;
+            }
+
+            try {
+                // Chỉ đóng gói URL và Key, không kèm Sync ID để bạn bè tự đặt mã riêng tư của họ
+                const payload = JSON.stringify({ u: url, k: anonKey });
+                const token = btoa(unescape(encodeURIComponent(payload)));
+                const baseUrl = window.location.origin + window.location.pathname;
+                const shareUrl = `${baseUrl}?invite=${encodeURIComponent(token)}`;
+
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = shareUrl;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextArea);
+
+                showToast('Đã copy Link Chia Sẻ! Gửi link này cho bạn bè mở là dùng được ngay.');
+            } catch (err) {
+                showToast('Không thể tạo link chia sẻ, vui lòng thử lại!', true);
+            }
+        }
+
+        function initSupabaseClient() {
+            if (!supabaseConfig.url || !supabaseConfig.anonKey || !supabaseConfig.syncId) {
+                supabaseClient = null;
+                setSyncStatus('offline', 'Chế độ Offline');
+                return false;
+            }
+            try {
+                if (typeof window.supabase !== 'undefined') {
+                    supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+                    subscribeRealtimeSync();
+                    return true;
+                }
+            } catch (e) {
+                console.error('Lỗi khởi tạo Supabase Client:', e);
+                setSyncStatus('error', 'Lỗi cấu hình Cloud');
+            }
+            return false;
+        }
+
+        // Lắng nghe thay đổi thời gian thực từ thiết bị khác (điện thoại <-> laptop)
+        function subscribeRealtimeSync() {
+            if (!supabaseClient || !supabaseConfig.syncId) return;
+            if (realtimeChannel) {
+                supabaseClient.removeChannel(realtimeChannel);
+            }
+            realtimeChannel = supabaseClient
+                .channel('tutor-sync-' + supabaseConfig.syncId)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: SUPABASE_TABLE,
+                        filter: `sync_id=eq.${supabaseConfig.syncId}`
+                    },
+                    (payload) => {
+                        if (payload.new && payload.new.payload) {
+                            mergeCloudPayload(payload.new.payload);
+                            saveLocalOnly();
+                            renderAll();
+                            setSyncStatus('synced', 'Đã đồng bộ Cloud');
+                        }
+                    }
+                )
+                .subscribe();
+        }
+
+        function mergeCloudPayload(cloudPayload) {
+            if (!cloudPayload || !cloudPayload.students) return;
+            appData = {
+                ...appData,
+                activeStudent: cloudPayload.activeStudent || appData.activeStudent,
+                students: {
+                    hs1: { ...appData.students.hs1, ...(cloudPayload.students.hs1 || {}) },
+                    hs2: { ...appData.students.hs2, ...(cloudPayload.students.hs2 || {}) }
+                }
+            };
+        }
+
+        // Tải dữ liệu mới nhất từ Supabase về máy
+        async function syncFromCloud(showNotification = false) {
+            if (!supabaseClient || !supabaseConfig.syncId) return;
+            
+            const syncIcon = document.getElementById('sync-now-icon');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+            setSyncStatus('syncing', 'Đang đồng bộ...');
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .select('payload, updated_at')
+                    .eq('sync_id', supabaseConfig.syncId)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && data.payload) {
+                    mergeCloudPayload(data.payload);
+                    saveLocalOnly();
+                    renderAll();
+                    setSyncStatus('synced', 'Đã đồng bộ Cloud');
+                    if (showNotification) showToast('Đã tải dữ liệu mới nhất từ Cloud!');
+                } else {
+                    // Nếu trên Cloud chưa có dữ liệu cho Sync ID này, đẩy dữ liệu hiện tại lên
+                    await pushToCloud(true);
+                    if (showNotification) showToast('Đã khởi tạo dữ liệu lên Cloud!');
+                }
+            } catch (err) {
+                console.error('Lỗi đồng bộ từ Supabase:', err);
+                setSyncStatus('error', 'Lỗi đồng bộ Cloud');
+                if (showNotification) showToast('Lỗi kết nối Supabase! Kiểm tra lại URL/Key.', true);
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Đẩy dữ liệu hiện tại lên Supabase (có debounce để tránh spam API khi gõ tên/học phí)
+        function schedulePushToCloud() {
+            if (!supabaseClient || !supabaseConfig.syncId) return;
+            setSyncStatus('syncing', 'Đang lưu Cloud...');
+            clearTimeout(syncPushTimeout);
+            syncPushTimeout = setTimeout(() => {
+                pushToCloud(false);
+            }, 600);
+        }
+
+        async function pushToCloud(silent = false) {
+            if (!supabaseClient || !supabaseConfig.syncId) return;
+            try {
+                const { error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .upsert({
+                        sync_id: supabaseConfig.syncId,
+                        payload: appData,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'sync_id' });
+
+                if (error) throw error;
+                setSyncStatus('synced', 'Đã đồng bộ Cloud');
+            } catch (err) {
+                console.error('Lỗi đẩy dữ liệu lên Supabase:', err);
+                setSyncStatus('error', 'Lỗi lưu Cloud');
+                if (!silent) showToast('Không thể lưu lên Cloud, đã lưu tạm trên máy!', true);
+            }
+        }
+
+        // --- MODAL CÀI ĐẶT SUPABASE ---
+        function openSupabaseModal() {
+            document.getElementById('sb-url-input').value = supabaseConfig.url || '';
+            document.getElementById('sb-key-input').value = supabaseConfig.anonKey || '';
+            document.getElementById('sb-syncid-input').value = supabaseConfig.syncId || '';
+
+            const modal = document.getElementById('supabase-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSupabaseModal() {
+            const modal = document.getElementById('supabase-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copySqlSnippet() {
+            const sqlText = document.getElementById('supabase-sql-code').textContent;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = sqlText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã copy lệnh SQL! Hãy dán vào Supabase SQL Editor.');
+            } catch (err) {
+                showToast('Không thể copy tự động!', true);
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        async function saveSupabaseConfig() {
+            const url = document.getElementById('sb-url-input').value.trim();
+            const anonKey = document.getElementById('sb-key-input').value.trim();
+            const syncId = document.getElementById('sb-syncid-input').value.trim();
+
+            if (!url || !anonKey || !syncId) {
+                showToast('Vui lòng nhập đủ URL, Anon Key và Mã đồng bộ!', true);
+                return;
+            }
+
+            supabaseConfig = { url, anonKey, syncId };
+            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
+
+            closeSupabaseModal();
+            if (initSupabaseClient()) {
+                await syncFromCloud(true);
+            }
+        }
+
+        function disconnectSupabase() {
+            if (realtimeChannel && supabaseClient) {
+                supabaseClient.removeChannel(realtimeChannel);
+            }
+            supabaseConfig = { url: '', anonKey: '', syncId: '' };
+            supabaseClient = null;
+            localStorage.removeItem(SUPABASE_CONFIG_KEY);
+            setSyncStatus('offline', 'Chế độ Offline');
+            closeSupabaseModal();
+            showToast('Đã ngắt kết nối Cloud, chuyển về lưu trên máy.');
+        }
+
+        // --- TẢI DỮ LIỆU TỪ LOCALSTORAGE ---
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.students) {
+                        appData = {
+                            ...appData,
+                            ...parsed,
+                            students: {
+                                hs1: { ...appData.students.hs1, ...(parsed.students.hs1 || {}) },
+                                hs2: { ...appData.students.hs2, ...(parsed.students.hs2 || {}) }
+                            }
+                        };
+                    }
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu từ LocalStorage:', e);
+            }
+        }
+
+        // --- LƯU DỮ LIỆU VÀO LOCALSTORAGE & ĐỒNG BỘ CLOUD ---
+        function saveLocalOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Lỗi lưu dữ liệu:', e);
+                showToast('Không thể lưu dữ liệu vào trình duyệt!', true);
+            }
+        }
+
+        function saveData() {
+            saveLocalOnly();
+            schedulePushToCloud();
+        }
+
+        // --- ĐỊNH DẠNG TIỀN TỆ VNĐ ---
+        function formatVND(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
+        }
+
+        // --- HIỂN THỊ THÔNG BÁO TOAST ---
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            if (isError) {
+                iconEl.classList.remove('text-emerald-400');
+                iconEl.classList.add('text-rose-400');
+            } else {
+                iconEl.classList.remove('text-rose-400');
+                iconEl.classList.add('text-emerald-400');
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // --- CHUYỂN ĐỔI TAB HỌC SINH ---
+        function switchStudent(studentKey) {
+            appData.activeStudent = studentKey;
+            saveData();
+            renderAll();
+        }
+
+        // --- CẬP NHẬT TÊN VÀ HỌC PHÍ HỌC SINH ---
+        function updateStudentInfo() {
+            const activeKey = appData.activeStudent;
+            const nameInput = document.getElementById('input-student-name').value;
+            const rateInput = parseFloat(document.getElementById('input-student-rate').value) || 0;
+
+            appData.students[activeKey].name = nameInput.trim() || (activeKey === 'hs1' ? 'Học sinh 1' : 'Học sinh 2');
+            appData.students[activeKey].rate = rateInput;
+            
+            saveData();
+            updateTabsAndHeaderUI();
+            renderSummary();
+        }
+
+        // --- CHUYỂN THÁNG TRƯỚC / SAU ---
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+            renderSummary();
+        }
+
+        function goToDefaultMonth() {
+            currentYear = DEFAULT_YEAR;
+            currentMonth = DEFAULT_MONTH;
+            renderCalendar();
+            renderSummary();
+        }
+
+        // --- CẬP NHẬT GIAO DIỆN TAB & MÀU SẮC CHỦ ĐẠO THEO HỌC SINH ---
+        function updateTabsAndHeaderUI() {
+            const activeKey = appData.activeStudent;
+            const isHS1 = activeKey === 'hs1';
+            
+            // Cập nhật tên trên 2 nút Tab
+            document.getElementById('tab-name-hs1').textContent = appData.students.hs1.name;
+            document.getElementById('tab-name-hs2').textContent = appData.students.hs2.name;
+
+            // Style cho Tab active / inactive
+            const tab1 = document.getElementById('tab-hs1');
+            const tab2 = document.getElementById('tab-hs2');
+
+            if (isHS1) {
+                tab1.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-xs ring-1 ring-emerald-500/20';
+                tab2.className = 'py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+            } else {
+                tab2.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-blue-700 shadow-xs ring-1 ring-blue-500/20';
+                tab1.className = 'py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+            }
+
+            // Cập nhật ô input tên & học phí
+            const currentStudent = appData.students[activeKey];
+            const nameInput = document.getElementById('input-student-name');
+            const rateInput = document.getElementById('input-student-rate');
+            
+            if (document.activeElement !== nameInput) {
+                nameInput.value = currentStudent.name;
+            }
+            if (document.activeElement !== rateInput) {
+                rateInput.value = currentStudent.rate;
+            }
+
+            // Đổi màu chấm chú thích & số tiền tổng kết theo màu học sinh (Xanh lá cho HS1, Xanh dương cho HS2)
+            const legendDot = document.getElementById('legend-taught-dot');
+            const summaryAmount = document.getElementById('summary-amount');
+            const summaryBadge = document.getElementById('summary-badge');
+
+            if (isHS1) {
+                legendDot.className = 'w-3 h-3 rounded bg-emerald-500 inline-block';
+                summaryAmount.className = 'text-xl sm:text-2xl font-bold text-emerald-600 truncate';
+                summaryBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700';
+            } else {
+                legendDot.className = 'w-3 h-3 rounded bg-blue-500 inline-block';
+                summaryAmount.className = 'text-xl sm:text-2xl font-bold text-blue-600 truncate';
+                summaryBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700';
+            }
+        }
+
+        // --- RENDER LƯỚI LỊCH THÁNG ---
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const monthNames = [
+                'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+                'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
+            ];
+            document.getElementById('calendar-month-title').textContent = `${monthNames[currentMonth]}, ${currentYear}`;
+            document.getElementById('summary-badge').textContent = `Tháng ${currentMonth + 1}/${currentYear}`;
+
+            // Tìm ngày đầu tiên của tháng (0 = CN, 1 = T2, ..., 6 = T7)
+            // Quy đổi về lịch Việt Nam: T2 = 0, T3 = 1, ..., CN = 6
+            const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+            const startOffset = (firstDayOfMonth === 0) ? 6 : firstDayOfMonth - 1;
+
+            // Tổng số ngày trong tháng
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            const activeKey = appData.activeStudent;
+            const isHS1 = activeKey === 'hs1';
+            const records = appData.students[activeKey].records || {};
+
+            // Thêm các ô trống đầu tháng
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-14 sm:h-16 rounded-xl bg-slate-50/50';
+                grid.appendChild(emptyCell);
+            }
+
+            // Render từng ngày trong tháng
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const record = records[dateKey] || { taught: false, note: '' };
+                const hasNote = record.note && record.note.trim().length > 0;
+
+                // Kiểm tra xem có phải ngày hiện tại của hệ thống (05/12/2026) không
+                const isToday = (currentYear === 2026 && currentMonth === 11 && day === 5);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => openDayModal(dateKey, day);
+
+                // Phối màu nổi bật khi Đã dạy
+                let cellStyle = 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700';
+                let dayNumberStyle = 'font-semibold text-sm sm:text-base';
+
+                if (record.taught) {
+                    if (isHS1) {
+                        cellStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-xs hover:bg-emerald-600';
+                    } else {
+                        cellStyle = 'bg-blue-500 border-blue-600 text-white shadow-xs hover:bg-blue-600';
+                    }
+                    dayNumberStyle = 'font-bold text-sm sm:text-base';
+                } else if (isToday) {
+                    cellStyle = 'bg-slate-50 border-slate-400 text-slate-900 ring-1 ring-slate-400';
+                }
+
+                btn.className = `day-cell relative h-14 sm:h-16 rounded-xl border p-1.5 sm:p-2 flex flex-col justify-between items-start text-left cursor-pointer ${cellStyle}`;
+
+                // Số ngày & chấm ghi chú
+                const topRow = document.createElement('div');
+                topRow.className = 'w-full flex items-center justify-between';
+                
+                const dayNum = document.createElement('span');
+                dayNum.className = dayNumberStyle;
+                dayNum.textContent = day;
+                topRow.appendChild(dayNum);
+
+                if (hasNote) {
+                    const noteDot = document.createElement('span');
+                    noteDot.className = record.taught 
+                        ? 'w-2 h-2 rounded-full bg-amber-300 ring-2 ring-white/40' 
+                        : 'w-2 h-2 rounded-full bg-amber-500';
+                    noteDot.title = record.note;
+                    topRow.appendChild(noteDot);
+                }
+
+                btn.appendChild(topRow);
+
+                // Hiển thị đoạn trích ngắn của ghi chú hoặc chữ "Đã dạy" trên màn hình lớn
+                const bottomInfo = document.createElement('div');
+                bottomInfo.className = 'w-full truncate text-[10px] sm:text-[11px] leading-tight opacity-90';
+                if (hasNote) {
+                    bottomInfo.textContent = record.note;
+                } else if (record.taught) {
+                    bottomInfo.textContent = 'Đã dạy';
+                }
+                btn.appendChild(bottomInfo);
+
+                grid.appendChild(btn);
+            }
+        }
+
+        // --- RENDER BẢNG TỔNG KẾT & DANH SÁCH BUỔI HỌC ---
+        function renderSummary() {
+            const activeKey = appData.activeStudent;
+            const student = appData.students[activeKey];
+            const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+
+            document.getElementById('summary-student-title').textContent = student.name;
+
+            // Tính toán cho học sinh đang chọn trong tháng đang xem
+            let taughtDays = [];
+            const records = student.records || {};
+
+            Object.keys(records).sort().forEach(dateKey => {
+                if (dateKey.startsWith(monthPrefix)) {
+                    const rec = records[dateKey];
+                    if (rec.taught || (rec.note && rec.note.trim() !== '')) {
+                        taughtDays.push({
+                            dateKey,
+                            day: parseInt(dateKey.split('-')[2], 10),
+                            taught: !!rec.taught,
+                            note: rec.note || ''
+                        });
+                    }
+                }
+            });
+
+            const taughtCount = taughtDays.filter(d => d.taught).length;
+            const totalAmount = taughtCount * (student.rate || 0);
+
+            document.getElementById('summary-sessions').textContent = taughtCount;
+            document.getElementById('summary-amount').textContent = formatVND(totalAmount);
+
+            // Tính tổng gộp cả 2 học sinh trong tháng này
+            let bothSessions = 0;
+            let bothAmount = 0;
+            ['hs1', 'hs2'].forEach(key => {
+                const st = appData.students[key];
+                const stRecords = st.records || {};
+                let count = 0;
+                Object.keys(stRecords).forEach(dk => {
+                    if (dk.startsWith(monthPrefix) && stRecords[dk].taught) {
+                        count++;
+                    }
+                });
+                bothSessions += count;
+                bothAmount += count * (st.rate || 0);
+            });
+
+            document.getElementById('summary-both-sessions').textContent = `Tổng cộng: ${bothSessions} buổi`;
+            document.getElementById('summary-both-amount').textContent = formatVND(bothAmount);
+
+            // Render danh sách chi tiết các buổi trong tháng
+            const listEl = document.getElementById('monthly-details-list');
+            document.getElementById('detail-count').textContent = `${taughtDays.length} mục`;
+
+            if (taughtDays.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                        <p class="text-xs text-slate-400">Chưa có buổi dạy hoặc ghi chú nào trong tháng ${currentMonth + 1}/${currentYear}.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isHS1 = activeKey === 'hs1';
+            const badgeColor = isHS1 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700';
+
+            listEl.innerHTML = taughtDays.map(item => {
+                const dateFormatted = `${String(item.day).padStart(2, '0')}/${String(currentMonth + 1).padStart(2, '0')}/${currentYear}`;
+                const dayOfWeek = getVietnameseDayOfWeek(item.dateKey);
+                
+                return `
+                    <div onclick="openDayModal('${item.dateKey}', ${item.day})" class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 cursor-pointer transition flex items-start justify-between gap-2.5">
+                        <div class="space-y-1 min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-800">${dayOfWeek}, ${dateFormatted}</span>
+                                ${item.taught 
+                                    ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeColor}">Đã dạy</span>` 
+                                    : `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Chỉ ghi chú</span>`
+                                }
+                            </div>
+                            ${item.note 
+                                ? `<p class="text-xs text-slate-600 break-words leading-relaxed">${escapeHTML(item.note)}</p>` 
+                                : `<p class="text-[11px] text-slate-400 italic">Không có ghi chú</p>`
+                            }
+                        </div>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- LẤY TÊN THỨ TRONG TUẦN ---
+        function getVietnameseDayOfWeek(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            return days[date.getDay()];
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // --- MODAL XỬ LÝ NGÀY DẠY ---
+        function openDayModal(dateKey, day) {
+            selectedDateKey = dateKey;
+            const activeKey = appData.activeStudent;
+            const isHS1 = activeKey === 'hs1';
+            const student = appData.students[activeKey];
+            const record = (student.records && student.records[dateKey]) || { taught: false, note: '' };
+
+            const dateFormatted = `${String(day).padStart(2, '0')}/${String(currentMonth + 1).padStart(2, '0')}/${currentYear}`;
+            const dayOfWeek = getVietnameseDayOfWeek(dateKey);
+
+            // Cập nhật thông tin lên Modal
+            const badge = document.getElementById('modal-student-badge');
+            badge.textContent = student.name;
+            badge.className = isHS1 
+                ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
+
+            document.getElementById('modal-date-title').textContent = `${dayOfWeek}, ${dateFormatted}`;
+            
+            const checkbox = document.getElementById('modal-taught-checkbox');
+            // Mẹo UX: Nếu ngày chưa từng đánh dấu và chưa có ghi chú, mặc định bật sẵn "Đã dạy" để thao tác 1 chạm cực nhanh
+            const isBrandNew = !student.records || !student.records[dateKey];
+            checkbox.checked = isBrandNew ? true : !!record.taught;
+
+            document.getElementById('modal-note-input').value = record.note || '';
+
+            const saveBtn = document.getElementById('modal-save-btn');
+            saveBtn.className = isHS1
+                ? 'px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition'
+                : 'px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition';
+
+            updateModalToggleUI();
+
+            const modal = document.getElementById('day-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateModalToggleUI() {
+            const isChecked = document.getElementById('modal-taught-checkbox').checked;
+            const iconBox = document.getElementById('modal-check-icon');
+            const isHS1 = appData.activeStudent === 'hs1';
+
+            if (isChecked) {
+                iconBox.className = isHS1
+                    ? 'w-6 h-6 rounded-lg flex items-center justify-center bg-emerald-500 border-2 border-emerald-500 text-white transition'
+                    : 'w-6 h-6 rounded-lg flex items-center justify-center bg-blue-500 border-2 border-blue-500 text-white transition';
+            } else {
+                iconBox.className = 'w-6 h-6 rounded-lg flex items-center justify-center border-2 border-slate-300 text-transparent transition';
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('day-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedDateKey = null;
+        }
+
+        function saveDayData() {
+            if (!selectedDateKey) return;
+            const activeKey = appData.activeStudent;
+            const taught = document.getElementById('modal-taught-checkbox').checked;
+            const note = document.getElementById('modal-note-input').value.trim();
+
+            if (!appData.students[activeKey].records) {
+                appData.students[activeKey].records = {};
+            }
+
+            if (!taught && !note) {
+                delete appData.students[activeKey].records[selectedDateKey];
+            } else {
+                appData.students[activeKey].records[selectedDateKey] = { taught, note };
+            }
+
+            saveData();
+            closeModal();
+            renderCalendar();
+            renderSummary();
+            showToast('Đã cập nhật buổi học!');
+        }
+
+        function clearDayData() {
+            if (!selectedDateKey) return;
+            const activeKey = appData.activeStudent;
+            if (appData.students[activeKey].records) {
+                delete appData.students[activeKey].records[selectedDateKey];
+            }
+            saveData();
+            closeModal();
+            renderCalendar();
+            renderSummary();
+            showToast('Đã xóa dữ liệu ngày này');
+        }
+
+        // Đóng modal khi bấm ra vùng tối bên ngoài hoặc nhấn phím ESC
+        document.getElementById('day-modal').addEventListener('click', closeModal);
+        document.getElementById('supabase-modal').addEventListener('click', closeSupabaseModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeSupabaseModal();
+            }
+        });
+
+        // --- COPY BÁO CÁO THÁNG GỬI PHỤ HUYNH ---
+        function copyMonthlyReport() {
+            const activeKey = appData.activeStudent;
+            const student = appData.students[activeKey];
+            const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+            const records = student.records || {};
+
+            let sessionList = [];
+            Object.keys(records).sort().forEach(dateKey => {
+                if (dateKey.startsWith(monthPrefix) && records[dateKey].taught) {
+                    const day = dateKey.split('-')[2];
+                    const month = dateKey.split('-')[1];
+                    const note = records[dateKey].note ? ` (${records[dateKey].note})` : '';
+                    sessionList.push(`- Ngày ${day}/${month}/${currentYear}${note}`);
+                }
+            });
+
+            const totalSessions = sessionList.length;
+            const totalFee = formatVND(totalSessions * (student.rate || 0));
+            const rateFormatted = formatVND(student.rate || 0);
+
+            const reportText = [
+                `BÁO CÁO HỌC TẬP & HỌC PHÍ THÁNG ${currentMonth + 1}/${currentYear}`,
+                `Học sinh: ${student.name}`,
+                `--------------------------------`,
+                `Chi tiết các buổi đã học (${totalSessions} buổi):`,
+                totalSessions > 0 ? sessionList.join('\n') : '(Chưa có buổi học nào)',
+                `--------------------------------`,
+                `Học phí: ${totalSessions} buổi x ${rateFormatted} = ${totalFee}`,
+                `Trân trọng cảm ơn phụ huynh!`
+            ].join('\n');
+
+            // Sử dụng textarea tạm & document.execCommand('copy') để đảm bảo hoạt động tốt trên mọi trình duyệt & iframe
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = reportText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã copy báo cáo tháng vào bộ nhớ tạm!');
+            } catch (err) {
+                showToast('Không thể copy tự động, vui lòng thử lại!', true);
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // --- XUẤT / NHẬP DỮ LIỆU JSON SAO LƯU ---
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lich-day-gia-su_${currentYear}-${String(currentMonth + 1).padStart(2, '0')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Đã tải xuống file sao lưu JSON!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.students && (imported.students.hs1 || imported.students.hs2)) {
+                        appData = imported;
+                        saveData();
+                        renderAll();
+                        showToast('Khôi phục dữ liệu thành công!');
+                    } else {
+                        showToast('File JSON không đúng định dạng!', true);
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc file JSON!', true);
+                }
+                event.target.value = ''; // Reset input để có thể chọn lại cùng 1 file
+            };
+            reader.readAsText(file);
+        }
+
+        // --- RENDER TOÀN BỘ GIAO DIỆN ---
+        function renderAll() {
+            updateTabsAndHeaderUI();
+            renderCalendar();
+            renderSummary();
+        }
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.onload = async function() {
+            loadData();
+            loadSupabaseConfig();
+            const openedFromInvite = checkInviteLinkParams();
+            renderAll();
+
+            if (openedFromInvite && !supabaseConfig.syncId) {
+                // Mở từ link mời nhưng chưa đặt Sync ID -> tự mở hộp thoại để bạn bè nhập Sync ID của riêng họ
+                openSupabaseModal();
+                showToast('Đã kết nối sẵn Supabase! Hãy đặt Mã đồng bộ (Sync ID) của riêng bạn.');
+            } else if (initSupabaseClient()) {
+                await syncFromCloud(false);
+            }
+        };
+    </script>
+</body>
+</html>
