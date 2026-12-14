@@ -3,41 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Lịch Dạy Gia Sư</title>
+    <title>Tutor Track · Sổ tay gia sư</title>
+    <meta name="theme-color" content="#eeede8">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2236%22%20height%3D%2236%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23ff681f%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23191916%22%20stroke-width%3D%223.5%22%20d%3D%22M7%2010h26v23H7zM13%205v9M27%205v9M13%2022l5%205%209-10%22/%3E%3C/svg%3E">
     <!-- Tải Tailwind CSS để tạo giao diện hiện đại, tối giản và chuẩn responsive -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải thư viện Supabase JS v2 qua CDN để đồng bộ dữ liệu Cloud -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Font chữ Inter hỗ trợ tiếng Việt mượt mà -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                borderRadius: { DEFAULT: '0', lg: '0', xl: '0', '2xl': '0', full: '0' },
+                extend: { colors: {
+                    slate: { 50:'#eeede8', 100:'#e7e6e0', 200:'#aaa99e', 300:'#918f83',
+                        400:'#68685e', 500:'#56564e', 600:'#41413b', 700:'#272720',
+                        800:'#191916', 900:'#191916' },
+                    white:'#f7f6ef',
+                    indigo: { 50:'#fff0df', 100:'#ffdabf', 200:'#ffab7b', 300:'#ff914e',
+                        400:'#ff681f', 500:'#ff681f', 600:'#272720', 700:'#191916', 800:'#191916' }
+                } }
+            }
+        };
+    </script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
-            -webkit-tap-highlight-color: transparent;
+        :root {
+            --paper: #eeede8;
+            --rail: #e7e6e0;
+            --panel: #f7f6ef;
+            --ink: #191916;
+            --soft: #56564e;
+            --line: #aaa99e;
+            --rule: #272720;
+            --accent: #ff681f;
         }
-        /* Hiệu ứng chuyển mượt mà cho các ô ngày */
-        .day-cell {
-            transition: all 0.15s ease-in-out;
+        body.min-h-screen {
+            font-family: 'Roboto Mono', monospace;
+            background: var(--paper);
+            color: var(--ink);
+            display: grid;
+            grid-template-columns: 226px minmax(0, 1fr);
+            padding: 0;
         }
-        .day-cell:active {
-            transform: scale(0.96);
+        ::selection { background: #ffab7b; color: var(--ink); }
+        body :is(button, input, textarea):focus-visible {
+            outline: 2px solid var(--ink);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 3px var(--accent);
         }
-        /* Tùy chỉnh thanh cuộn gọn gàng */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        body aside {
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 0 14px 17px;
+            background: var(--rail);
+            border-right: 1px solid var(--rule);
         }
-        ::-webkit-scrollbar-track {
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 72px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -.085em;
+            border-bottom: 1px solid var(--rule);
+        }
+        .students h2, .settings label, #summary-card .uppercase {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--soft);
+            text-transform: uppercase;
+            letter-spacing: .07em;
+        }
+        .students h2 { margin: 28px 9px 10px; }
+        .tools {
+            order: 1;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--line);
+        }
+        #student-tabs-container { padding-bottom: 24px; }
+        #student-tabs-container button, .tools :is(button,label) {
+            width: 100%;
+            max-width: none;
+            justify-content: flex-start;
+            padding: 11px 10px;
+            font-size: 13px;
             background: transparent;
+            color: var(--ink);
+            gap: 10px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
+        .tools :is(button,label):hover, #student-tabs-container button:hover { background: #d8d7cc; }
+        #student-tabs-container button.active { background: var(--ink); color: var(--paper); }
+        #student-tabs-container button span:first-child { width: 7px; height: 7px; background: var(--line); }
+        #student-tabs-container .active span:first-child { background: var(--accent); }
+        #student-tabs-container button:last-child { margin-top: 10px; }
+        body main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 3vw 42px; }
+        main header, .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        main header {
+            min-height: 53px;
+            border-bottom: 1px solid var(--line);
+            font-size: 11px;
+            color: var(--soft);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+        .heading { flex-wrap: wrap; margin: 26px 0; }
+        .heading h1 {
+            font-size: clamp(34px, 3.4vw, 54px);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -.078em;
+        }
+        .settings input { background: var(--panel); border-color: var(--rule); }
+        body .calendar, #summary-card, #summary-card + div {
+            border-color: var(--rule);
+            box-shadow: none;
+        }
+        #calendar-month-title, #summary-student-title {
+            font-size: clamp(20px, 1.8vw, 28px);
+            letter-spacing: -.06em;
+            overflow-wrap: anywhere;
+        }
+        .calendar button[title] { border: 1px solid var(--rule); }
+        .calendar button[title]:hover, #calendar-grid .day-cell:hover {
+            background: var(--accent);
+            border-color: var(--ink);
+        }
+        #calendar-grid .day-cell:hover :is(span,svg) { color: var(--ink); }
+        #calendar-grid .today { box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--accent); }
+        #summary-badge { flex: none; font-size: 11px; }
+        #summary-card > div:first-child { gap: 8px; }
+        .stats { grid-template-columns: 2fr 3fr; border: 1px solid var(--rule); }
+        .stats > div { background: transparent; border: none; padding: 12px; }
+        .stats > div + div { border-left: 1px solid var(--rule); }
+        #summary-amount, #summary-both-amount {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            letter-spacing: -.055em;
+        }
+        .total { background: var(--accent); border: 1px solid var(--rule); margin-bottom: 16px; }
+        .total > div {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--rule);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .total p { color: var(--ink); font-weight: 600; }
+        #summary-both-amount {
+            padding: 12px 14px;
+            font-size: clamp(26px, 2.4vw, 40px);
+            background: repeating-linear-gradient(-55deg, transparent 0 5px, var(--ink) 5px 7px) right center / 16% 100% no-repeat;
+            padding-right: 18%;
+        }
+        #summary-card button:hover { background: var(--accent); color: var(--ink); }
+        body [id$="-modal"] > div {
+            border: 1px solid var(--rule);
+            border-top: 5px solid var(--accent);
+            box-shadow: 5px 5px 0 #19191630;
+            max-height: 92dvh;
+            overflow: auto;
+        }
+        @media (max-width: 1180px) {
+            body.min-h-screen { grid-template-columns: 196px minmax(0, 1fr); }
+            .brand { font-size: 21px; }
+            body main { padding-inline: 18px; }
+            main > .grid { gap: 14px; }
+            #summary-card, #summary-card + div { padding: 14px; }
+        }
+        @media (max-width: 1023px) {
+            body.min-h-screen { display: block; }
+            body aside {
+                position: static;
+                height: auto;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                align-items: center;
+                padding: 0 15px 12px;
+                border: none;
+                border-bottom: 1px solid var(--rule);
+            }
+            .brand { min-height: 60px; border: none; }
+            .tools :is(button,label) { width: auto; white-space: nowrap; }
+            .tools { order: 0; display: flex; margin: 0; border: none; padding: 0; }
+            .students { grid-column: 1 / -1; min-width: 0; }
+            .students h2 { display: none; }
+            #student-tabs-container { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
+            #student-tabs-container button { width: auto; padding: 8px; font-size: 12px; }
+            #student-tabs-container button:last-child { margin: 0; }
+            .heading { margin: 16px 0; }
+        }
+        @media (max-width: 639px) {
+            body main { padding-inline: 12px; }
+            .brand { font-size: 18px; gap: 5px; }
+            .brand svg { width: 26px; }
+            .tools :is(button,label) { padding: 9px 7px; font-size: 11px; gap: 4px; }
+            .tools svg { flex-shrink: 0; }
+            main header { min-height: 40px; font-size: 10px; }
+            .settings { width: 100%; }
+            .settings > div > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .settings > div > div:first-child > div { min-width: 0; }
+            .settings label { font-size: 10px; letter-spacing: 0; }
+            .calendar { padding: 12px; }
+            #calendar-grid { gap: 4px; }
+            #calendar-grid .day-cell { padding: 3px; }
+        }
+        @media (max-width: 410px) {
+            .tools span { display: none; }
         }
     </style>
 </head>
@@ -51,30 +228,9 @@
         <span id="toast-message">Đã lưu thành công!</span>
     </div>
 
-    <!-- Header & Công cụ sao lưu -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sổ Tay Gia Sư</h1>
-                        <!-- Trạng thái đồng bộ Cloud -->
-                        <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
-                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                            <span id="sync-status-text">Chế độ Offline</span>
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-500 hidden sm:block">Theo dõi buổi dạy & tổng kết học phí hàng tháng</p>
-                </div>
-            </div>
-
-            <!-- Nút Đồng bộ, Nhập Mã đồng bộ & Xuất/Nhập JSON -->
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <aside>
+        <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="6" fill="#ff681f"/><path fill="none" stroke="#191916" stroke-width="3.5" d="M7 10h26v23H7zM13 5v9M27 5v9M13 22l5 5 9-10"/></svg>TUTOR TRACK</div>
+        <div class="tools">
                 <button id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ hệ thống">
                     <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -100,30 +256,33 @@
                     <span class="hidden sm:inline">Nhập JSON</span>
                     <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
                 </label>
-            </div>
         </div>
-    </header>
+        <div class="students">
+            <h2>Học sinh</h2>
+            <div id="student-tabs-container"></div>
+        </div>
+    </aside>
 
-    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
-        
-        <!-- Khu vực chuyển Tab Học sinh & Cài đặt nhanh -->
-        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <!-- Danh sách Tab học sinh (Hỗ trợ thêm/xóa không giới hạn) -->
-                <div id="student-tabs-container" class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl flex-1">
-                    <!-- Các tab học sinh & nút "+ Thêm" sẽ được render bằng JS -->
-                </div>
-            </div>
-
+    <main>
+        <header>
+            <span>Sổ tay gia sư &nbsp; / &nbsp; <b>Lịch dạy</b></span>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            <span id="sync-status-text">Chế độ Offline</span>
+                        </span>
+        </header>
+        <div class="heading">
+            <h1>Lịch dạy</h1>
+            <section class="settings">
             <!-- Cài đặt tên, học phí/buổi & xóa học sinh đang chọn -->
-            <div class="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-slate-100">
-                <div class="flex flex-wrap items-center gap-3 flex-1">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 flex-auto">
                     <div class="flex-1 sm:flex-initial min-w-[150px]">
-                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Tên học sinh</label>
+                        <label for="input-student-name" class="block text-[11px] font-medium text-slate-500 mb-1">Tên học sinh</label>
                         <input type="text" id="input-student-name" oninput="updateStudentInfo()" placeholder="Nhập tên..." class="w-full sm:w-44 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
                     </div>
                     <div class="flex-1 sm:flex-initial min-w-[140px]">
-                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Học phí / buổi (VNĐ)</label>
+                        <label for="input-student-rate" class="block text-[11px] font-medium text-slate-500 mb-1">Học phí / buổi (VNĐ)</label>
                         <input type="number" id="input-student-rate" step="10000" min="0" oninput="updateStudentInfo()" placeholder="200000" class="w-full sm:w-40 px-3 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition">
                     </div>
                 </div>
@@ -138,13 +297,14 @@
                     </button>
                 </div>
             </div>
-        </section>
+            </section>
+        </div>
 
         <!-- Bố cục chính: Lịch tháng (Trái) & Tổng kết thanh toán (Phải) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             <!-- CỘT TRÁI: LỊCH THÁNG (7/12 cột trên desktop) -->
-            <section class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+            <section class="calendar lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
                 <!-- Thanh điều hướng Tháng/Năm -->
                 <div class="flex items-center justify-between mb-4">
                     <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition" title="Tháng trước">
@@ -173,7 +333,7 @@
                             Đã dạy
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+                            <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
                             Có ghi chú
                         </span>
                     </div>
@@ -212,7 +372,7 @@
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="stats grid mb-4">
                         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
                             <p class="text-xs text-slate-500 mb-1">Số buổi đã dạy</p>
                             <p class="text-2xl font-bold text-slate-800"><span id="summary-sessions">0</span> <span class="text-sm font-normal text-slate-500">buổi</span></p>
@@ -224,7 +384,7 @@
                     </div>
 
                     <!-- Tổng thu nhập gộp tất cả học sinh trong tháng -->
-                    <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between mb-4">
+                    <div class="total mb-4">
                         <div>
                             <p id="summary-all-title" class="text-xs text-slate-300">Tổng thu nhập tất cả học sinh</p>
                             <p class="text-[11px] text-slate-400" id="summary-both-sessions">Tổng cộng: 0 buổi</p>
@@ -380,69 +540,16 @@
         const DEFAULT_YEAR = 2026;
         const DEFAULT_MONTH = 11; // Tháng 12 (0-indexed)
 
-        // Bảng màu phân biệt tự động cho từng học sinh theo thứ tự
-        const STUDENT_THEMES = [
-            {
-                dot: 'bg-emerald-500',
-                tabActive: 'bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-emerald-500 border-emerald-600 text-white shadow-xs hover:bg-emerald-600',
-                badge: 'bg-emerald-50 text-emerald-700',
-                pill: 'bg-emerald-100 text-emerald-800',
-                amount: 'text-emerald-600',
-                btn: 'bg-emerald-600 hover:bg-emerald-700',
-                check: 'bg-emerald-500 border-emerald-500'
-            },
-            {
-                dot: 'bg-blue-500',
-                tabActive: 'bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-blue-500 border-blue-600 text-white shadow-xs hover:bg-blue-600',
-                badge: 'bg-blue-50 text-blue-700',
-                pill: 'bg-blue-100 text-blue-800',
-                amount: 'text-blue-600',
-                btn: 'bg-blue-600 hover:bg-blue-700',
-                check: 'bg-blue-500 border-blue-500'
-            },
-            {
-                dot: 'bg-violet-500',
-                tabActive: 'bg-white text-violet-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-violet-500 border-violet-600 text-white shadow-xs hover:bg-violet-600',
-                badge: 'bg-violet-50 text-violet-700',
-                pill: 'bg-violet-100 text-violet-800',
-                amount: 'text-violet-600',
-                btn: 'bg-violet-600 hover:bg-violet-700',
-                check: 'bg-violet-500 border-violet-500'
-            },
-            {
-                dot: 'bg-amber-500',
-                tabActive: 'bg-white text-amber-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-amber-500 border-amber-600 text-white shadow-xs hover:bg-amber-600',
-                badge: 'bg-amber-50 text-amber-700',
-                pill: 'bg-amber-100 text-amber-800',
-                amount: 'text-amber-600',
-                btn: 'bg-amber-600 hover:bg-amber-700',
-                check: 'bg-amber-500 border-amber-500'
-            },
-            {
-                dot: 'bg-rose-500',
-                tabActive: 'bg-white text-rose-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-rose-500 border-rose-600 text-white shadow-xs hover:bg-rose-600',
-                badge: 'bg-rose-50 text-rose-700',
-                pill: 'bg-rose-100 text-rose-800',
-                amount: 'text-rose-600',
-                btn: 'bg-rose-600 hover:bg-rose-700',
-                check: 'bg-rose-500 border-rose-500'
-            },
-            {
-                dot: 'bg-cyan-500',
-                tabActive: 'bg-white text-cyan-700 shadow-xs ring-1 ring-slate-200/60',
-                cellTaught: 'bg-cyan-500 border-cyan-600 text-white shadow-xs hover:bg-cyan-600',
-                badge: 'bg-cyan-50 text-cyan-700',
-                pill: 'bg-cyan-100 text-cyan-800',
-                amount: 'text-cyan-600',
-                btn: 'bg-cyan-600 hover:bg-cyan-700',
-                check: 'bg-cyan-500 border-cyan-500'
-            }
-        ];
+        const theme = {
+            dot: 'bg-slate-900',
+            tabActive: 'active',
+            cellTaught: 'bg-slate-900 border-slate-900 text-white hover:bg-slate-600',
+            badge: 'border border-slate-700',
+            pill: 'bg-slate-900 text-white',
+            amount: 'text-slate-900',
+            btn: 'bg-slate-900 hover:bg-slate-600',
+            check: 'bg-slate-900 border-slate-900'
+        };
 
         let currentYear = DEFAULT_YEAR;
         let currentMonth = DEFAULT_MONTH;
@@ -477,12 +584,6 @@
             return Object.keys(appData.students || {});
         }
 
-        function getStudentTheme(studentKey) {
-            const keys = getStudentKeys();
-            const idx = Math.max(0, keys.indexOf(studentKey));
-            return STUDENT_THEMES[idx % STUDENT_THEMES.length];
-        }
-
         function ensureValidActiveStudent() {
             const keys = getStudentKeys();
             if (keys.length === 0) {
@@ -514,7 +615,7 @@
                 }
             } else if (state === 'syncing') {
                 badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700';
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse';
                 if (btnSyncNow) {
                     btnSyncNow.classList.remove('hidden');
                     btnSyncNow.classList.add('inline-flex');
@@ -1010,12 +1111,12 @@
 
             keys.forEach((key) => {
                 const st = appData.students[key];
-                const theme = getStudentTheme(key);
                 const isActive = key === active;
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => switchStudent(key);
+                btn.setAttribute('aria-pressed', String(isActive));
                 btn.className = isActive
                     ? `py-2 px-3.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 max-w-[180px] ${theme.tabActive}`
                     : 'py-2 px-3.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 max-w-[180px] text-slate-600 hover:text-slate-900 hover:bg-white/50';
@@ -1037,13 +1138,12 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
                 </svg>
-                <span>Thêm HS</span>
+                <span>Thêm học sinh</span>
             `;
             container.appendChild(addBtn);
 
             // Cập nhật chấm chú thích màu "Đã dạy" trên lịch
-            const activeTheme = getStudentTheme(active);
-            document.getElementById('legend-taught-dot').className = `w-3 h-3 rounded ${activeTheme.dot} inline-block`;
+            document.getElementById('legend-taught-dot').className = `w-3 h-3 rounded ${theme.dot} inline-block`;
 
             // Hiện/ẩn nút xóa học sinh (chỉ hiện khi có từ 2 học sinh trở lên)
             const deleteWrapper = document.getElementById('delete-student-wrapper');
@@ -1068,7 +1168,6 @@
 
         function renderCalendar() {
             const active = appData.activeStudent;
-            const theme = getStudentTheme(active);
             const studentRecords = appData.students[active].records || {};
 
             // Tiêu đề tháng/năm
@@ -1112,7 +1211,7 @@
                 }
 
                 if (isToday && !isTaught) {
-                    baseClasses += ' ring-2 ring-slate-800/20 font-bold';
+                    baseClasses += ' today font-bold';
                 }
 
                 cell.className = baseClasses;
@@ -1128,7 +1227,7 @@
 
                 if (hasNote) {
                     const noteDot = document.createElement('span');
-                    noteDot.className = `w-2 h-2 rounded-full ${isTaught ? 'bg-amber-300 ring-1 ring-white/50' : 'bg-amber-500'}`;
+                    noteDot.className = `w-2 h-2 rounded-full ${isTaught ? 'bg-amber-300 ring-1 ring-white/50' : 'bg-indigo-500'}`;
                     noteDot.title = record.note;
                     topRow.appendChild(noteDot);
                 }
@@ -1159,7 +1258,6 @@
 
         function renderSummary() {
             const active = appData.activeStudent;
-            const theme = getStudentTheme(active);
             const student = appData.students[active];
             const monthPrefix = getMonthPrefix(currentYear, currentMonth);
 
@@ -1275,7 +1373,6 @@
         function openDayModal(dateKey, day) {
             selectedDateKey = dateKey;
             const active = appData.activeStudent;
-            const theme = getStudentTheme(active);
             const student = appData.students[active];
             const record = (student.records && student.records[dateKey]) || { taught: false, note: '' };
 
@@ -1306,7 +1403,6 @@
         function updateModalToggleUI() {
             const isChecked = document.getElementById('modal-taught-checkbox').checked;
             const iconBox = document.getElementById('modal-check-icon');
-            const theme = getStudentTheme(appData.activeStudent);
 
             if (isChecked) {
                 iconBox.className = `w-6 h-6 rounded-lg flex items-center justify-center ${theme.check} border-2 text-white transition`;
