@@ -4,224 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tutor Track · Sổ tay gia sư</title>
-    <meta name="theme-color" content="#eeede8">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2236%22%20height%3D%2236%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23ff681f%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23191916%22%20stroke-width%3D%223.5%22%20d%3D%22M7%2010h26v23H7zM13%205v9M27%205v9M13%2022l5%205%209-10%22/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#f7f7f3">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2236%22%20height%3D%2236%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%233046ef%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.5%22%20d%3D%22M7%2010h26v23H7zM13%205v9M27%205v9M13%2022l5%205%209-10%22/%3E%3C/svg%3E">
     <!-- Tải Tailwind CSS để tạo giao diện hiện đại, tối giản và chuẩn responsive -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải thư viện Supabase JS v2 qua CDN để đồng bộ dữ liệu Cloud -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                borderRadius: { DEFAULT: '0', lg: '0', xl: '0', '2xl': '0', full: '0' },
-                extend: { colors: {
-                    slate: { 50:'#eeede8', 100:'#e7e6e0', 200:'#aaa99e', 300:'#918f83',
-                        400:'#68685e', 500:'#56564e', 600:'#41413b', 700:'#272720',
-                        800:'#191916', 900:'#191916' },
-                    white:'#f7f6ef',
-                    indigo: { 50:'#fff0df', 100:'#ffdabf', 200:'#ffab7b', 300:'#ff914e',
-                        400:'#ff681f', 500:'#ff681f', 600:'#272720', 700:'#191916', 800:'#191916' }
-                } }
-            }
-        };
-    </script>
-    <style>
-        :root {
-            --paper: #eeede8;
-            --rail: #e7e6e0;
-            --panel: #f7f6ef;
-            --ink: #191916;
-            --soft: #56564e;
-            --line: #aaa99e;
-            --rule: #272720;
-            --accent: #ff681f;
-        }
-        body.min-h-screen {
-            font-family: 'Roboto Mono', monospace;
-            background: var(--paper);
-            color: var(--ink);
-            display: grid;
-            grid-template-columns: 226px minmax(0, 1fr);
-            padding: 0;
-        }
-        ::selection { background: #ffab7b; color: var(--ink); }
-        body :is(button, input, textarea):focus-visible {
-            outline: 2px solid var(--ink);
-            outline-offset: 2px;
-            box-shadow: 0 0 0 3px var(--accent);
-        }
-        body aside {
-            position: sticky;
-            top: 0;
-            height: 100dvh;
-            overflow: auto;
-            display: flex;
-            flex-direction: column;
-            padding: 0 14px 17px;
-            background: var(--rail);
-            border-right: 1px solid var(--rule);
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-height: 72px;
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: -.085em;
-            border-bottom: 1px solid var(--rule);
-        }
-        .students h2, .settings label, #summary-card .uppercase {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--soft);
-            text-transform: uppercase;
-            letter-spacing: .07em;
-        }
-        .students h2 { margin: 28px 9px 10px; }
-        .tools {
-            order: 1;
-            margin-top: auto;
-            padding-top: 15px;
-            border-top: 1px solid var(--line);
-        }
-        #student-tabs-container { padding-bottom: 24px; }
-        #student-tabs-container button, .tools :is(button,label) {
-            width: 100%;
-            max-width: none;
-            justify-content: flex-start;
-            padding: 11px 10px;
-            font-size: 13px;
-            background: transparent;
-            color: var(--ink);
-            gap: 10px;
-        }
-        .tools :is(button,label):hover, #student-tabs-container button:hover { background: #d8d7cc; }
-        #student-tabs-container button.active { background: var(--ink); color: var(--paper); }
-        #student-tabs-container button span:first-child { width: 7px; height: 7px; background: var(--line); }
-        #student-tabs-container .active span:first-child { background: var(--accent); }
-        #student-tabs-container button:last-child { margin-top: 10px; }
-        body main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 3vw 42px; }
-        main header, .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        main header {
-            min-height: 53px;
-            border-bottom: 1px solid var(--line);
-            font-size: 11px;
-            color: var(--soft);
-        }
-        .heading { flex-wrap: wrap; margin: 26px 0; }
-        .heading h1 {
-            font-size: clamp(34px, 3.4vw, 54px);
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: -.078em;
-        }
-        .settings input { background: var(--panel); border-color: var(--rule); }
-        body .calendar, #summary-card, #summary-card + div {
-            border-color: var(--rule);
-            box-shadow: none;
-        }
-        #calendar-month-title, #summary-student-title {
-            font-size: clamp(20px, 1.8vw, 28px);
-            letter-spacing: -.06em;
-            overflow-wrap: anywhere;
-        }
-        .calendar button[title] { border: 1px solid var(--rule); }
-        .calendar button[title]:hover, #calendar-grid .day-cell:hover {
-            background: var(--accent);
-            border-color: var(--ink);
-        }
-        #calendar-grid .day-cell:hover :is(span,svg) { color: var(--ink); }
-        #calendar-grid .today { box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--accent); }
-        #summary-badge { flex: none; font-size: 11px; }
-        #summary-card > div:first-child { gap: 8px; }
-        .stats { grid-template-columns: 2fr 3fr; border: 1px solid var(--rule); }
-        .stats > div { background: transparent; border: none; padding: 12px; }
-        .stats > div + div { border-left: 1px solid var(--rule); }
-        #summary-amount, #summary-both-amount {
-            white-space: normal;
-            overflow-wrap: anywhere;
-            letter-spacing: -.055em;
-        }
-        .total { background: var(--accent); border: 1px solid var(--rule); margin-bottom: 16px; }
-        .total > div {
-            padding: 9px 14px;
-            border-bottom: 1px solid var(--rule);
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 4px;
-        }
-        .total p { color: var(--ink); font-weight: 600; }
-        #summary-both-amount {
-            padding: 12px 14px;
-            font-size: clamp(26px, 2.4vw, 40px);
-            background: repeating-linear-gradient(-55deg, transparent 0 5px, var(--ink) 5px 7px) right center / 16% 100% no-repeat;
-            padding-right: 18%;
-        }
-        #summary-card button:hover { background: var(--accent); color: var(--ink); }
-        body [id$="-modal"] > div {
-            border: 1px solid var(--rule);
-            border-top: 5px solid var(--accent);
-            box-shadow: 5px 5px 0 #19191630;
-            max-height: 92dvh;
-            overflow: auto;
-        }
-        @media (max-width: 1180px) {
-            body.min-h-screen { grid-template-columns: 196px minmax(0, 1fr); }
-            .brand { font-size: 21px; }
-            body main { padding-inline: 18px; }
-            main > .grid { gap: 14px; }
-            #summary-card, #summary-card + div { padding: 14px; }
-        }
-        @media (max-width: 1023px) {
-            body.min-h-screen { display: block; }
-            body aside {
-                position: static;
-                height: auto;
-                display: grid;
-                grid-template-columns: 1fr auto;
-                align-items: center;
-                padding: 0 15px 12px;
-                border: none;
-                border-bottom: 1px solid var(--rule);
-            }
-            .brand { min-height: 60px; border: none; }
-            .tools :is(button,label) { width: auto; white-space: nowrap; }
-            .tools { order: 0; display: flex; margin: 0; border: none; padding: 0; }
-            .students { grid-column: 1 / -1; min-width: 0; }
-            .students h2 { display: none; }
-            #student-tabs-container { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
-            #student-tabs-container button { width: auto; padding: 8px; font-size: 12px; }
-            #student-tabs-container button:last-child { margin: 0; }
-            .heading { margin: 16px 0; }
-        }
-        @media (max-width: 639px) {
-            body main { padding-inline: 12px; }
-            .brand { font-size: 18px; gap: 5px; }
-            .brand svg { width: 26px; }
-            .tools :is(button,label) { padding: 9px 7px; font-size: 11px; gap: 4px; }
-            .tools svg { flex-shrink: 0; }
-            main header { min-height: 40px; font-size: 10px; }
-            .settings { width: 100%; }
-            .settings > div > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-            .settings > div > div:first-child > div { min-width: 0; }
-            .settings label { font-size: 10px; letter-spacing: 0; }
-            .calendar { padding: 12px; }
-            #calendar-grid { gap: 4px; }
-            #calendar-grid .day-cell { padding: 3px; }
-        }
-        @media (max-width: 410px) {
-            .tools span { display: none; }
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=1">
 </head>
 <body class="min-h-screen pb-12">
 
     <!-- Thông báo nổi (Toast Notification) thay thế cho alert() -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+    <div role="status" id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
         <svg id="toast-icon" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
         </svg>
@@ -229,32 +23,32 @@
     </div>
 
     <aside>
-        <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="6" fill="#ff681f"/><path fill="none" stroke="#191916" stroke-width="3.5" d="M7 10h26v23H7zM13 5v9M27 5v9M13 22l5 5 9-10"/></svg>TUTOR TRACK</div>
+        <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="6" fill="#3046ef"/><path fill="none" stroke="#ffffff" stroke-width="3.5" d="M7 10h26v23H7zM13 5v9M27 5v9M13 22l5 5 9-10"/></svg>Tutor Track</div>
         <div class="tools">
-                <button id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ hệ thống">
+                <button aria-label="Đồng bộ" id="btn-sync-now" onclick="syncFromCloud(true)" class="hidden px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Tải dữ liệu mới nhất từ hệ thống">
                     <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
-                    <span class="hidden sm:inline">Đồng bộ</span>
+                    <span class="tool-label">Đồng bộ</span>
                 </button>
-                <button onclick="openSupabaseModal()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Nhập mã đồng bộ dữ liệu">
+                <button aria-label="Mã đồng bộ" onclick="openSupabaseModal()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Nhập mã đồng bộ dữ liệu">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                     </svg>
                     <span>Mã đồng bộ</span>
                 </button>
-                <button onclick="exportData()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="Tải file sao lưu dữ liệu">
+                <button aria-label="Xuất JSON" onclick="exportData()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="Tải file sao lưu dữ liệu">
                     <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                     </svg>
-                    <span class="hidden sm:inline">Xuất JSON</span>
+                    <span class="tool-label">Xuất JSON</span>
                 </button>
                 <label class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Khôi phục dữ liệu từ file JSON">
                     <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
-                    <span class="hidden sm:inline">Nhập JSON</span>
-                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                    <span class="tool-label">Nhập JSON</span>
+                    <input type="file" aria-label="Nhập JSON" id="import-file" accept=".json" class="sr-only" onchange="importData(event)">
                 </label>
         </div>
         <div class="students">
@@ -270,6 +64,9 @@
                             <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                             <span id="sync-status-text">Chế độ Offline</span>
                         </span>
+            <button id="appearance" aria-label="Chế độ tối" aria-pressed="false" title="Đổi giao diện sáng và tối">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+            </button>
         </header>
         <div class="heading">
             <h1>Lịch dạy</h1>
@@ -300,11 +97,13 @@
             </section>
         </div>
 
-        <!-- Bố cục chính: Lịch tháng (Trái) & Tổng kết thanh toán (Phải) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- CỘT TRÁI: LỊCH THÁNG (7/12 cột trên desktop) -->
-            <section class="calendar lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        <section class="stats" aria-label="Tổng kết tháng">
+            <div><p>Số buổi đã dạy</p><strong id="summary-sessions">0</strong></div>
+            <div><p>Thành tiền</p><strong id="summary-amount">0 ₫</strong></div>
+            <div><p id="summary-all-title"></p><strong id="summary-both-amount"></strong><small id="summary-both-sessions"></small></div>
+        </section>
+        <div class="workspace">
+            <section class="calendar">
                 <!-- Thanh điều hướng Tháng/Năm -->
                 <div class="flex items-center justify-between mb-4">
                     <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition" title="Tháng trước">
@@ -312,7 +111,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                         </svg>
                     </button>
-                    
+
                     <div class="text-center">
                         <h2 id="calendar-month-title" class="text-base sm:text-lg font-bold text-slate-800 capitalize">Tháng 12, 2026</h2>
                         <button onclick="goToDefaultMonth()" class="text-xs text-slate-500 hover:text-slate-800 underline decoration-dotted mt-0.5">Về tháng 12/2026</button>
@@ -333,7 +132,7 @@
                             Đã dạy
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
+                            <span class="note-marker"></span>
                             Có ghi chú
                         </span>
                     </div>
@@ -357,58 +156,29 @@
                 </div>
             </section>
 
-            <!-- CỘT PHẢI: TỔNG KẾT THANH TOÁN & BÁO CÁO (5/12 cột trên desktop) -->
-            <section class="lg:col-span-5 space-y-5">
-                
-                <!-- Thẻ Tổng kết của học sinh đang chọn -->
-                <div id="summary-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng kết tháng</span>
-                            <h3 id="summary-student-title" class="text-lg font-bold text-slate-800">Học sinh 1</h3>
-                        </div>
-                        <span id="summary-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-                            Tháng 12/2026
-                        </span>
+            <section class="report">
+                <div id="summary-card">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h2 id="summary-student-title"></h2>
+                        <span id="summary-badge"></span>
                     </div>
-
-                    <div class="stats grid mb-4">
-                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
-                            <p class="text-xs text-slate-500 mb-1">Số buổi đã dạy</p>
-                            <p class="text-2xl font-bold text-slate-800"><span id="summary-sessions">0</span> <span class="text-sm font-normal text-slate-500">buổi</span></p>
-                        </div>
-                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
-                            <p class="text-xs text-slate-500 mb-1">Thành tiền</p>
-                            <p id="summary-amount" class="text-xl sm:text-2xl font-bold text-emerald-600 truncate">0 ₫</p>
-                        </div>
-                    </div>
-
-                    <!-- Tổng thu nhập gộp tất cả học sinh trong tháng -->
-                    <div class="total mb-4">
-                        <div>
-                            <p id="summary-all-title" class="text-xs text-slate-300">Tổng thu nhập tất cả học sinh</p>
-                            <p class="text-[11px] text-slate-400" id="summary-both-sessions">Tổng cộng: 0 buổi</p>
-                        </div>
-                        <p id="summary-both-amount" class="text-lg font-bold text-amber-400">0 ₫</p>
-                    </div>
-
-                    <!-- Nút Copy báo cáo tháng gửi phụ huynh -->
+                    <!-- Nút Sao chép báo cáo tháng -->
                     <button onclick="copyMonthlyReport()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                         </svg>
-                        <span>Copy báo cáo tháng gửi phụ huynh</span>
+                        <span>Sao chép báo cáo tháng</span>
                     </button>
                 </div>
 
                 <!-- Danh sách chi tiết các buổi đã dạy & ghi chú trong tháng -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="details">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center justify-between">
                         <span>Chi tiết các buổi trong tháng</span>
                         <span id="detail-count" class="text-xs font-medium text-slate-400">0 mục</span>
                     </h4>
-                    
-                    <div id="monthly-details-list" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+
+                    <div id="monthly-details-list" class="max-h-[380px] overflow-y-auto">
                         <!-- Danh sách buổi học render bằng JS -->
                     </div>
                 </div>
@@ -418,14 +188,14 @@
     </main>
 
     <!-- MODAL CHỈNH SỬA BUỔI DẠY & GHI CHÚ KHI BẤM VÀO NGÀY -->
-    <div id="day-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+    <dialog id="day-modal" aria-labelledby="modal-date-title">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100 transform transition-all" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <span id="modal-student-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Học sinh 1</span>
                     <h3 id="modal-date-title" class="text-lg font-bold text-slate-800 mt-1">Thứ Bảy, 05/12/2026</h3>
                 </div>
-                <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                <button onclick="closeModal()" aria-label="Đóng" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -470,10 +240,10 @@
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- MODAL NHẬP MÃ ĐỒNG BỘ CÁ NHÂN (ẨN TOÀN BỘ CẤU HÌNH KỸ THUẬT) -->
-    <div id="supabase-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+    <dialog id="supabase-modal" aria-labelledby="sync-title">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
@@ -483,11 +253,11 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-800">Đồng bộ dữ liệu cá nhân</h3>
+                        <h3 id="sync-title" class="text-base font-bold text-slate-800">Đồng bộ dữ liệu cá nhân</h3>
                         <p class="text-xs text-slate-500">Dùng chung trên điện thoại và máy tính</p>
                     </div>
                 </div>
-                <button onclick="closeSupabaseModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                <button onclick="closeSupabaseModal()" aria-label="Đóng" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -525,7 +295,7 @@
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <script>
         // --- KHỞI TẠO DỮ LIỆU & TRẠNG THÁI ---
@@ -541,12 +311,11 @@
         const DEFAULT_MONTH = 11; // Tháng 12 (0-indexed)
 
         const theme = {
-            dot: 'bg-slate-900',
+            dot: 'taught',
             tabActive: 'active',
-            cellTaught: 'bg-slate-900 border-slate-900 text-white hover:bg-slate-600',
-            badge: 'border border-slate-700',
-            pill: 'bg-slate-900 text-white',
-            amount: 'text-slate-900',
+            cellTaught: 'taught',
+            badge: 'period',
+            pill: 'status',
             btn: 'bg-slate-900 hover:bg-slate-600',
             check: 'bg-slate-900 border-slate-900'
         };
@@ -742,7 +511,7 @@
         // Tải dữ liệu mới nhất từ Supabase về máy
         async function syncFromCloud(showNotification = false) {
             if (!supabaseClient || !supabaseConfig.syncId) return { ok: false, message: 'Thiếu mã đồng bộ' };
-            
+
             const syncIcon = document.getElementById('sync-now-icon');
             if (syncIcon) syncIcon.classList.add('animate-spin');
             setSyncStatus('syncing', 'Đang đồng bộ...');
@@ -837,8 +606,7 @@
             hideSupabaseErrorInModal();
 
             const modal = document.getElementById('supabase-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            modal.showModal();
         }
 
         async function saveSupabaseConfig() {
@@ -886,8 +654,7 @@
 
         function closeSupabaseModal() {
             const modal = document.getElementById('supabase-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            modal.close();
         }
 
         // --- LƯU & TẢI DỮ LIỆU CỤC BỘ + ĐỒNG BỘ CLOUD ---
@@ -1188,6 +955,7 @@
                 grid.appendChild(emptyCell);
             }
 
+            const today = new Date();
             // Render từng ngày trong tháng
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateKey = getDateKey(currentYear, currentMonth, day);
@@ -1195,11 +963,12 @@
                 const isTaught = record && record.taught;
                 const hasNote = record && record.note && record.note.trim().length > 0;
 
-                // Kiểm tra ngày hôm nay (05/12/2026) để đánh dấu viền nhẹ
-                const isToday = (currentYear === 2026 && currentMonth === 11 && day === 5);
+                const isToday = currentYear === today.getFullYear() && currentMonth === today.getMonth() && day === today.getDate();
 
                 const cell = document.createElement('button');
                 cell.type = 'button';
+                cell.dataset.date = dateKey;
+                cell.setAttribute('aria-label', `${day}/${currentMonth + 1}/${currentYear}${isTaught ? ', đã dạy' : ''}${hasNote ? ', có ghi chú' : ''}`);
                 cell.onclick = () => openDayModal(dateKey, day);
 
                 // Phối màu theo học sinh đang chọn
@@ -1210,7 +979,8 @@
                     baseClasses += 'bg-white border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-slate-50';
                 }
 
-                if (isToday && !isTaught) {
+                if (isToday) {
+                    cell.setAttribute('aria-current', 'date');
                     baseClasses += ' today font-bold';
                 }
 
@@ -1227,7 +997,7 @@
 
                 if (hasNote) {
                     const noteDot = document.createElement('span');
-                    noteDot.className = `w-2 h-2 rounded-full ${isTaught ? 'bg-amber-300 ring-1 ring-white/50' : 'bg-indigo-500'}`;
+                    noteDot.className = 'note-marker';
                     noteDot.title = record.note;
                     topRow.appendChild(noteDot);
                 }
@@ -1254,6 +1024,7 @@
                 cell.appendChild(bottomRow);
                 grid.appendChild(cell);
             }
+            while (grid.childElementCount % 7) grid.appendChild(document.createElement('div'));
         }
 
         function renderSummary() {
@@ -1291,7 +1062,7 @@
             document.getElementById('summary-sessions').textContent = taughtCount;
             const amountEl = document.getElementById('summary-amount');
             amountEl.textContent = formatCurrency(totalAmount);
-            amountEl.className = `text-xl sm:text-2xl font-bold ${theme.amount} truncate`;
+
 
             // Tính tổng gộp tất cả học sinh trong tháng này
             const allKeys = getStudentKeys();
@@ -1310,9 +1081,13 @@
                 allAmount += count * (st.rate || 0);
             });
 
-            document.getElementById('summary-all-title').textContent = `Tổng thu nhập cả ${allKeys.length} học sinh`;
-            document.getElementById('summary-both-sessions').textContent = `Tổng cộng: ${allSessions} buổi`;
-            document.getElementById('summary-both-amount').textContent = formatCurrency(allAmount);
+            document.getElementById('summary-all-title').textContent = `Tổng thu nhập`;
+            document.getElementById('summary-both-sessions').textContent = `${allKeys.length} học sinh · ${allSessions} buổi`;
+            const combined = document.getElementById('summary-both-amount');
+            combined.textContent = formatCurrency(allAmount);
+            for (const value of [amountEl, combined]) {
+                value.classList.toggle('long-value', value.textContent.length > 11);
+            }
 
             // Render danh sách chi tiết các buổi trong tháng
             const listEl = document.getElementById('monthly-details-list');
@@ -1321,7 +1096,7 @@
             if (activeMonthEntries.length === 0) {
                 listEl.innerHTML = `
                     <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl">
-                        <p class="text-xs text-slate-400">Chưa có buổi dạy hoặc ghi chú nào trong tháng ${currentMonth + 1}/${currentYear}.</p>
+                        <p class="text-xs text-slate-400">Chưa có buổi dạy hoặc ghi chú trong tháng này. Chọn một ngày trên lịch để bắt đầu.</p>
                     </div>
                 `;
                 return;
@@ -1335,7 +1110,7 @@
                 const weekdays = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
                 const weekdayName = weekdays[dateObj.getDay()];
 
-                const row = document.createElement('div');
+                const row = document.createElement('button');
                 row.onclick = () => openDayModal(item.dateKey, dayNum);
                 row.className = 'p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 cursor-pointer transition flex items-start justify-between gap-3';
 
@@ -1396,8 +1171,7 @@
             updateModalToggleUI();
 
             const modal = document.getElementById('day-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            modal.showModal();
         }
 
         function updateModalToggleUI() {
@@ -1413,9 +1187,10 @@
 
         function closeModal() {
             const modal = document.getElementById('day-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            modal.close();
+            const date = selectedDateKey;
             selectedDateKey = null;
+            if (date) requestAnimationFrame(() => document.querySelector(`[data-date="${date}"]`)?.focus({preventScroll:true}));
         }
 
         function saveDayData() {
@@ -1551,6 +1326,18 @@
                 closeSupabaseModal();
             }
         });
+
+        const appearance = document.getElementById('appearance');
+        function setAppearance(dark) {
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            appearance.setAttribute('aria-pressed', String(dark));
+            document.querySelector('meta[name="theme-color"]').content = dark ? '#111118' : '#f7f7f3';
+        }
+        try { setAppearance(localStorage.getItem('tutor-track-theme') === 'dark'); } catch {}
+        appearance.onclick = () => {
+            setAppearance(document.documentElement.dataset.theme !== 'dark');
+            try { localStorage.setItem('tutor-track-theme', document.documentElement.dataset.theme); } catch {}
+        };
 
         // --- KHỞI CHẠY ỨNG DỤNG ---
         window.onload = async function() {
